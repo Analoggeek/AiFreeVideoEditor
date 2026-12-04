@@ -39,6 +39,7 @@ function editorRouteMiddleware() {
 }
 
 export default defineConfig({
+  base: process.env.GITHUB_PAGES === "true" ? "/AiFreeVideoEditor/" : "/",
   build: {
     rollupOptions: {
       input: {
