@@ -7,12 +7,12 @@ export function createTimelineSegmentCountActions(d) {
     return selected >= 0 ? selected : d.currentStickerSegmentIndex >= 0 ? d.currentStickerSegmentIndex : 0;
   };
   const deleteSticker = () => {
-    if (!d.stickerSegments.length) return void d.notify("当前没有贴纸片段可删除");
+    if (!d.stickerSegments.length) return void d.notify("No sticker clip to delete");
     const index = stickerIndex(); const next = d.stickerSegments.filter((_, position) => position !== index);
-    d.commitStickerSegments(next, next.length ? "已删除当前贴纸片段" : "已删除最后一个贴纸片段", next[Math.max(0, index - 1)]?.id ?? "");
+    d.commitStickerSegments(next, next.length ? "Sticker clip deleted" : "Last sticker clip deleted", next[Math.max(0, index - 1)]?.id ?? "");
   };
   const handleAddCaptionSegment = (requestedStart = null) => {
-    if (d.trackLocks.caption) return void d.notify(d.t?.("captionTrackLocked") ?? "字幕轨已锁定，无法新增字幕片段");
+    if (d.trackLocks.caption) return void d.notify(d.t?.("captionTrackLocked") ?? "Caption track is locked");
     const insertionTime = Number.isFinite(requestedStart) ? requestedStart : d.currentTime;
     const start = Math.max(0, Math.min(MAX_TIMELINE_DURATION_SECONDS - 0.45, insertionTime));
     const previousSegment = [...d.captionSegments]
@@ -22,29 +22,29 @@ export function createTimelineSegmentCountActions(d) {
     // This explicit Add action targets the main picture under the insertion
     // point. Record ownership now rather than guessing from overlap on delete.
     const owner = getVisualSegmentTimeline(d.visualSegments || []).find(range => start >= range.start && start < range.end && range.end - start >= 0.2);
-    const segment = { id: makeId("caption"), text: d.t?.("newCaptionDefault") ?? "新的字幕片段", weight: 1, hidden: false,
+    const segment = { id: makeId("caption"), text: d.t?.("newCaptionDefault") ?? "New caption", weight: 1, hidden: false,
       fontId: previousSegment?.fontId || d.captionStyle?.fontId || "default",
       ...(owner ? { visualSegmentId: owner.id } : {}),
       start, end: Math.min(MAX_TIMELINE_DURATION_SECONDS, start + 1.8, owner?.end ?? Infinity) };
     const next = [...d.captionSegments, segment].sort((a, b) => (Number(a.start) || 0) - (Number(b.start) || 0));
-    d.commitCaptionSegments(next, Number.isFinite(requestedStart) ? "已在点击位置新增字幕片段" : "已在播放头位置新增字幕片段", next.findIndex((item) => item.id === segment.id));
+    d.commitCaptionSegments(next, Number.isFinite(requestedStart) ? "Caption added at clicked time" : "Caption added at playhead", next.findIndex((item) => item.id === segment.id));
   };
   const handleAddSegment = (requestedStart = null) => {
     if (d.selectedTrack === "sticker") {
-      if (d.trackLocks.sticker) return void d.notify("贴纸轨已锁定，无法新增贴纸片段");
+      if (d.trackLocks.sticker) return void d.notify("Sticker track is locked");
       const source = d.stickerSegments[stickerIndex()] ?? d.getStickerDragAsset(d.selectedSticker);
-      if (!source?.src) return void d.notify("请先选择一个贴纸");
+      if (!source?.src) return void d.notify("Select a sticker first");
       const segment = createStickerSegment(source, d.currentTime, DEFAULT_STICKER_SEGMENT_SECONDS);
       const owner = getVisualSegmentTimeline(d.visualSegments || []).find(range => d.currentTime >= range.start && d.currentTime < range.end && range.end - d.currentTime >= MIN_VISUAL_SEGMENT_SECONDS);
       if (owner) { segment.visualSegmentId = owner.id; segment.duration = Math.min(segment.duration, owner.end - d.currentTime); }
-      return void d.commitStickerSegments([...d.stickerSegments, segment], "已新增贴纸片段", segment.id);
+      return void d.commitStickerSegments([...d.stickerSegments, segment], "Sticker added", segment.id);
     }
     if (d.selectedTrack === "image") {
-      if (d.trackLocks.image) return void d.notify("图片轨已锁定，无法新增片段");
-      if (!d.imageSrc) return void d.notify("请先上传或选择图片/视频素材");
+      if (d.trackLocks.image) return void d.notify("Visual track is locked");
+      if (!d.imageSrc) return void d.notify("Upload or select an image/video clip first");
       const source = d.visualSegments.length ? d.visualSegments : [createVisualSegment(d.imageDuration || 4, d.getCurrentVisualAssetSnapshot())];
       const available = MAX_TIMELINE_DURATION_SECONDS - getVisualSegmentsTotal(source);
-      if (available < MIN_VISUAL_SEGMENT_SECONDS) return void d.notify("视觉轨道已经达到 30 分钟上限");
+      if (available < MIN_VISUAL_SEGMENT_SECONDS) return void d.notify("Visual track reached maximum duration");
       const timeline = getVisualSegmentTimeline(source);
       const playhead = Math.max(0, Math.min(getVisualSegmentsTotal(source), d.currentTime));
       const activeIndex = timeline.findIndex((range) => playhead >= range.start && playhead < range.end);
@@ -57,13 +57,13 @@ export function createTimelineSegmentCountActions(d) {
       if (boundaryIndex >= 0) {
         const next = [...source]; next.splice(boundaryIndex, 0, segment);
         d.rippleTimelineAfter?.(playhead, segment.duration);
-        return void d.commitVisualSegments(next, "已在播放头位置新增视觉片段", boundaryIndex);
+        return void d.commitVisualSegments(next, "Visual clip added at playhead", boundaryIndex);
       }
       const range = timeline[activeIndex]; const active = source[activeIndex];
       if (range && active && playhead > range.start && playhead < range.end) {
         const leftDuration = playhead - range.start; const rightDuration = range.end - playhead;
         if (leftDuration < MIN_VISUAL_SEGMENT_SECONDS || rightDuration < MIN_VISUAL_SEGMENT_SECONDS) {
-          return void d.notify("播放头离片段边缘太近，请稍微移开后新增");
+          return void d.notify("Move playhead slightly away from clip edge");
         }
         const playbackRate = active.type === "video" ? Math.max(0.25, Math.min(4, Number(active.playbackRate) || 1)) : 1;
         const left = { ...active, id: makeId("visual"), duration: leftDuration,

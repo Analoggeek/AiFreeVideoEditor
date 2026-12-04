@@ -5,13 +5,13 @@
   "main": "electron/main.cjs",
   "description": "CutAura Studio — Aesthetic local-first AI video editor with WebGPU AI music, AI repair, voiceovers, captions, speed ramps, pro audio mastering, and offline macOS (Intel + Apple Silicon) & Windows installers.",
   "license": "MIT",
-  "homepage": "https://github.com/MartinDelophy/ai-video-editor",
+  "homepage": "https://analoggeek.github.io/AiFreeVideoEditor/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/MartinDelophy/ai-video-editor.git"
+    "url": "https://github.com/Analoggeek/AiFreeVideoEditor.git"
   },
   "bugs": {
-    "url": "https://github.com/MartinDelophy/ai-video-editor/issues"
+    "url": "https://github.com/Analoggeek/AiFreeVideoEditor/issues"
   },
   "type": "module",
   "scripts": {

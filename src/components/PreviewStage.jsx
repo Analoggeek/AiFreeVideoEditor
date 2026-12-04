@@ -1244,6 +1244,11 @@ export function PreviewStage({
               ? (Array.isArray(currentCaptions) ? currentCaptions : currentCaption ? [{ id: "current", text: currentCaption }] : [])
                 .map((caption, index, visibleCaptions) => {
                   const basePlacement = resolveCaptionSegmentPlacement(caption, captionPlacement);
+                  const segStart = Number(caption.start ?? 0);
+                  const segEnd = Number(caption.end ?? segStart + 2);
+                  const segDur = Math.max(0.15, segEnd - segStart);
+                  const localTime = Number.isFinite(Number(caption.start)) ? Math.max(0, currentTime - segStart) : null;
+                  const progress = localTime != null ? Math.max(0, Math.min(1, localTime / segDur)) : null;
                   return (
                     <CaptionOverlay
                       key={caption.id}
@@ -1255,6 +1260,8 @@ export function PreviewStage({
                         y: basePlacement.y + (caption.placement ? 0 : (index - (visibleCaptions.length - 1) / 2) * 12),
                       }}
                       frameSize={activePreviewFrameSize}
+                      progress={progress}
+                      localTime={localTime}
                       onPointerDown={(event) => startCaptionDrag(event, caption.id)}
                       onDoubleClick={() => setActiveTool("caption")}
                     />

@@ -4,7 +4,7 @@ import { getRemoteAssetBlob } from "../lib/remoteAssetCache.js";
 import { VECTOR_ASSETS } from "../lib/vectorAssets.js";
 import { getSoundEffectAssets } from "../lib/soundEffects.js";
 
-const DEFAULT_QUERY = { image: "nature", video: "nature", audio: "ambient", vector: "", sound: "" };
+const DEFAULT_QUERY = { image: "india landscape", video: "india travel", audio: "indian music", vector: "", sound: "" };
 
 const formatDuration = (seconds = 0) => {
   const value = Math.max(0, Number(seconds) || 0);

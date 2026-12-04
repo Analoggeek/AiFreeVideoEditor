@@ -8,10 +8,16 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
+function isLocalOrBlobUrl(url = "") {
+  return /^(blob:|data:)/i.test(String(url));
+}
+
 async function loadImageElement(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = "anonymous";
+    if (!isLocalOrBlobUrl(src)) {
+      img.crossOrigin = "anonymous";
+    }
     img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = src;
@@ -19,7 +25,7 @@ async function loadImageElement(src) {
 }
 
 async function sampleSegmentColorStats(segment) {
-  const defaultStats = { luma: 124, contrast: 42, warmth: 0, saturation: 0.28 };
+  const defaultStats = { luma: 120, contrast: 40, warmth: 0, saturation: 0.26 };
   if (!segment?.src || typeof document === "undefined") return defaultStats;
 
   const canvas = document.createElement("canvas");
@@ -33,11 +39,13 @@ async function sampleSegmentColorStats(segment) {
       const video = document.createElement("video");
       video.muted = true;
       video.playsInline = true;
-      video.crossOrigin = "anonymous";
+      if (!isLocalOrBlobUrl(segment.src)) {
+        video.crossOrigin = "anonymous";
+      }
       video.preload = "auto";
       video.src = segment.src;
       await new Promise((resolve, reject) => {
-        const timer = window.setTimeout(() => reject(new Error("timeout")), 4500);
+        const timer = window.setTimeout(() => reject(new Error("timeout")), 3500);
         video.onloadeddata = () => {
           window.clearTimeout(timer);
           resolve();
@@ -48,13 +56,13 @@ async function sampleSegmentColorStats(segment) {
         };
       });
       const probeTime = clamp(
-        (Number(segment.trimStart) || 0) + Math.min(1.5, (Number(segment.duration) || 2) * 0.35),
+        (Number(segment.sourceStart) || 0) + Math.min(1.2, (Number(segment.duration) || 2) * 0.35),
         0,
         Math.max(0, (Number(video.duration) || 2) - 0.1),
       );
-      if (Number.isFinite(probeTime) && probeTime > 0) {
+      if (Number.isFinite(probeTime) && probeTime > 0.05) {
         await new Promise((resolve) => {
-          const timer = window.setTimeout(resolve, 1200);
+          const timer = window.setTimeout(resolve, 1000);
           video.onseeked = () => {
             window.clearTimeout(timer);
             resolve();
@@ -103,22 +111,22 @@ async function sampleSegmentColorStats(segment) {
 
 export function buildAutoColorGrade(stats) {
   const { luma, contrast, warmth, saturation } = stats;
-  const shadowLift = luma < 105 ? clamp(Math.round((105 - luma) * 0.45), 6, 26) : luma > 165 ? -8 : 6;
-  const highlightBoost = contrast < 42 ? 12 : 6;
+  const shadowLift = luma < 108 ? clamp(Math.round((108 - luma) * 0.45), 6, 26) : luma > 168 ? -8 : 6;
+  const highlightBoost = contrast < 44 ? 12 : 6;
   const satBoost = saturation < 0.34 ? clamp(Math.round((0.36 - saturation) * 90), 8, 22) : 8;
   const tempAdjust = warmth < -10 ? 8 : warmth > 22 ? -6 : 3;
 
   return {
-    filter: contrast < 40 || luma < 110 ? "effect-clean" : "effect-cinematic",
+    filterId: contrast < 42 || luma < 110 ? "effect-clean" : "effect-cinematic",
     colorGrade: {
       ...DEFAULT_COLOR_GRADE,
       temperature: tempAdjust,
       tint: 0,
       saturation: satBoost,
       shadows: { hue: 210, saturation: 6, luminance: shadowLift },
-      midtones: { hue: 34, saturation: 5, luminance: luma < 110 ? 6 : 2 },
+      midtones: { hue: 34, saturation: 5, luminance: luma < 112 ? 6 : 2 },
       highlights: { hue: 40, saturation: 8, luminance: highlightBoost },
-      offset: { hue: 0, saturation: 0, luminance: luma < 95 ? 8 : 0 },
+      offset: { hue: 0, saturation: 0, luminance: luma < 96 ? 8 : 0 },
     },
   };
 }
@@ -177,22 +185,37 @@ async function detectBeatSplitTimes(audioBlob, totalDuration) {
 
 function splitSegmentAtLocalTimes(segment, localSplits) {
   const duration = Math.max(0.2, Number(segment.duration) || 2);
-  const speed = Math.max(0.1, Number(segment.speed) || 1);
-  const baseTrimStart = Math.max(0, Number(segment.trimStart) || 0);
-  const points = [0, ...localSplits.filter((t) => t > 1.4 && t < duration - 1.4), duration];
+  const playbackRate = Math.max(0.25, Math.min(4, Number(segment.playbackRate) || 1));
+  const baseSourceStart = Math.max(0, Number(segment.sourceStart) || 0);
+  const baseSourceDuration = Math.max(0.2, Number(segment.sourceDuration) || duration * playbackRate);
+  const points = [0, ...localSplits.filter((t) => t > 1.3 && t < duration - 1.3), duration];
   if (points.length <= 2) return [segment];
+
+  const allFrames = Array.isArray(segment.trackFrames) ? segment.trackFrames : [];
 
   return points.slice(0, -1).map((startPoint, idx) => {
     const endPoint = points[idx + 1];
     const partDuration = Number((endPoint - startPoint).toFixed(3));
-    const sourceStart = baseTrimStart + startPoint * speed;
-    const sourceEnd = sourceStart + partDuration * speed;
+    const pieceSourceStart = Number((baseSourceStart + startPoint * playbackRate).toFixed(3));
+    const pieceSourceDuration = Number(Math.min(baseSourceDuration, partDuration * playbackRate).toFixed(3));
+
+    let pieceFrames = [];
+    if (allFrames.length) {
+      const fromRatio = startPoint / duration;
+      const toRatio = endPoint / duration;
+      const fromIdx = Math.max(0, Math.floor(fromRatio * allFrames.length));
+      const toIdx = Math.max(fromIdx + 1, Math.ceil(toRatio * allFrames.length));
+      pieceFrames = allFrames.slice(fromIdx, toIdx);
+    }
+
     return {
       ...segment,
       id: idx === 0 ? segment.id : makeId("visual"),
       duration: partDuration,
-      trimStart: Number(sourceStart.toFixed(3)),
-      trimEnd: Number(sourceEnd.toFixed(3)),
+      sourceStart: pieceSourceStart,
+      sourceDuration: pieceSourceDuration,
+      playbackRate,
+      trackFrames: pieceFrames,
     };
   });
 }
@@ -222,11 +245,11 @@ export async function runUniversalAutoEdit({
     onProgress?.({ progress: 34, phase: "Detecting speech pauses & cut rhythm..." });
     const totalDur = visualSegments.reduce((acc, s) => acc + (Number(s.duration) || 0), 0);
     audioSplitPoints = await detectBeatSplitTimes(sourceAudioBlob, totalDur);
-    if (!audioSplitPoints.length && totalDur >= 6.5) {
-      let t = 3.5;
-      while (t < totalDur - 2.0) {
+    if (!audioSplitPoints.length && totalDur >= 4.5) {
+      let t = 2.8;
+      while (t < totalDur - 1.6) {
         audioSplitPoints.push(Number(t.toFixed(2)));
-        t += 3.8;
+        t += 3.4;
       }
     }
   }
@@ -240,7 +263,7 @@ export async function runUniversalAutoEdit({
     const segEnd = runningStart + segDur;
     const localSplits = smartCuts && segment.type === "video"
       ? audioSplitPoints
-          .filter((globalT) => globalT > runningStart + 1.5 && globalT < segEnd - 1.5)
+          .filter((globalT) => globalT > runningStart + 1.3 && globalT < segEnd - 1.3)
           .map((globalT) => Number((globalT - runningStart).toFixed(2)))
       : [];
 
@@ -261,7 +284,7 @@ export async function runUniversalAutoEdit({
     const transitionId = autoTransitions && !isLast
       ? AUTO_TRANSITIONS[index % AUTO_TRANSITIONS.length]
       : segment.transition?.id || "none";
-    const transitionDuration = autoTransitions && !isLast ? 0.35 : (segment.transition?.duration || 0.35);
+    const transitionDuration = autoTransitions && !isLast ? 0.38 : (segment.transition?.duration || 0.35);
 
     const animInId = autoAnimations
       ? AUTO_ANIMATIONS_IN[index % AUTO_ANIMATIONS_IN.length]
@@ -271,15 +294,16 @@ export async function runUniversalAutoEdit({
       : (segment.animation?.out?.id || "none");
 
     const baseTransform = segment.baseTransform || { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 };
-    const dynamicKeyframes = autoAnimations && segment.duration >= 1.8
+    const dynamicKeyframes = autoAnimations && segment.duration >= 1.6
       ? [
-          { id: makeId("kf"), time: 0, scale: 1, x: 0, y: 0 },
+          { time: 0, x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 },
           {
-            id: makeId("kf"),
-            time: Number((segment.duration * 0.85).toFixed(2)),
-            scale: index % 2 === 0 ? 1.06 : 1.03,
+            time: Number((segment.duration * 0.88).toFixed(2)),
             x: 0,
             y: 0,
+            scale: index % 2 === 0 ? 1.07 : 1.03,
+            rotation: 0,
+            opacity: 1,
           },
         ]
       : segment.keyframes;
@@ -293,7 +317,7 @@ export async function runUniversalAutoEdit({
         duration: transitionDuration,
       },
       animation: {
-        in: { id: animInId, duration: 0.45 },
+        in: { id: animInId, duration: 0.48 },
         out: { id: animOutId, duration: 0.35 },
       },
     };

@@ -23,7 +23,7 @@ import {
   WindowsLogo,
 } from "@phosphor-icons/react";
 
-const UPSTREAM_GIT_URL = "https://github.com/MartinDelophy/ai-video-editor";
+const UPSTREAM_GIT_URL = "https://github.com/Analoggeek/AiFreeVideoEditor";
 
 const SHOWCASE_MODES = [
   {
@@ -224,8 +224,8 @@ export function Website() {
         <section className="hero">
           <div className="site-container">
             <div className="hero-pill">
-              <Sparkle size={15} weight="fill" color="#22d3ee" />
-              <span>Re-engineered from MartinDelophy/ai-video-editor · 100% Local-First & Offline Ready</span>
+              <Sparkle size={15} weight="fill" color="#ff6b3d" />
+              <span>CutAura Studio · 100% Local-First & Offline Ready</span>
             </div>
 
             <h1>
@@ -383,10 +383,9 @@ export function Website() {
           <div className="site-container">
             <div className="section-header">
               <div className="section-kicker">Deep Repo Analysis & Upgrades</div>
-              <h2>Why CutAura Studio Beats the Base Repo</h2>
+              <h2>Why Creators Choose CutAura Studio</h2>
               <p>
-                We analyzed every layer of <code>MartinDelophy/ai-video-editor</code> and eliminated its UX friction, platform limitations,
-                and missing roadmap features while keeping its powerful WebGPU & WebCodecs core.
+                Built from the ground up for creator speed, clean multi-track editing, offline AI voices &amp; captions, and WebGPU &amp; WebCodecs acceleration.
               </p>
             </div>
 
@@ -525,9 +524,9 @@ export function Website() {
             <div>
               <strong style={{ color: "#f8fafc" }}>CutAura Studio</strong>
               <div style={{ fontSize: 12 }}>
-                Built & upgraded from{" "}
-                <a href={UPSTREAM_GIT_URL} target="_blank" rel="noreferrer" style={{ color: "#67e8f9", textDecoration: "underline" }}>
-                  MartinDelophy/ai-video-editor
+                Open-source on{" "}
+                <a href={UPSTREAM_GIT_URL} target="_blank" rel="noreferrer" style={{ color: "#ffb199", textDecoration: "underline" }}>
+                  Analoggeek/AiFreeVideoEditor
                 </a>{" "}
                 · MIT License
               </div>
