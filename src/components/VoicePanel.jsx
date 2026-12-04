@@ -306,19 +306,29 @@ function AutoEditPanel({ t, hasVisual, autoEdit, currentTime = 0, seekTo }) {
         ))}
 
         {activeKit ? (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingTop: 4, borderTop: "1px solid var(--ca-border)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexWrap: "wrap", paddingTop: 4, borderTop: "1px solid var(--ca-border)" }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
               <span style={{ width: 9, height: 9, borderRadius: 999, background: activeKit.accentColor || "#ff6b3d" }} />
               <strong>{activeKit.name}</strong>
             </span>
-            <button
-              type="button"
-              className="panel-secondary"
-              style={{ padding: "4px 9px", fontSize: 11 }}
-              onClick={() => window.dispatchEvent(new CustomEvent("cutaura-open-brand-kit"))}
-            >
-              Edit Brand Kit
-            </button>
+            <div style={{ display: "inline-flex", gap: 5 }}>
+              <button
+                type="button"
+                className="panel-secondary"
+                style={{ padding: "4px 8px", fontSize: 11 }}
+                onClick={() => window.dispatchEvent(new CustomEvent("cutaura-insert-branded-overlay", { detail: { variant: "lower-third" } }))}
+              >
+                + Lower-Third
+              </button>
+              <button
+                type="button"
+                className="panel-secondary"
+                style={{ padding: "4px 8px", fontSize: 11 }}
+                onClick={() => window.dispatchEvent(new CustomEvent("cutaura-open-brand-kit"))}
+              >
+                Edit Kit
+              </button>
+            </div>
           </div>
         ) : null}
       </section>
@@ -369,9 +379,16 @@ function AutoEditPanel({ t, hasVisual, autoEdit, currentTime = 0, seekTo }) {
       </button>
 
       <section className="auto-edit-status-card" style={{ display: "grid", gap: 8 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
           <strong style={{ fontSize: 12 }}>Pin Review Notes @ {formatTime(currentTime)}</strong>
-          <span style={{ fontSize: 11, opacity: 0.7 }}>{pinnedNotes.length} pinned</span>
+          <button
+            type="button"
+            className="panel-secondary"
+            style={{ padding: "3px 8px", fontSize: 10.5 }}
+            onClick={() => window.dispatchEvent(new CustomEvent("cutaura-toggle-pin-mode"))}
+          >
+            Click Frame to Pin ({pinnedNotes.length})
+          </button>
         </div>
         <form onSubmit={submitPinNote} style={{ display: "grid", gap: 6 }}>
           <div style={{ display: "flex", gap: 6 }}>

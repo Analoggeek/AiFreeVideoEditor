@@ -37,6 +37,7 @@ import { SwayMotionModal } from "./components/SwayMotionModal.jsx";
 import { ShortcutsModal } from "./components/ShortcutsModal.jsx";
 import { OfflineModelsModal } from "./components/OfflineModelsModal.jsx";
 import { BrandKitModal } from "./components/BrandKitModal.jsx";
+import { createBrandedOverlayAsset } from "./lib/brandedOverlayCard.js";
 import { downloadFcp7Xml } from "./lib/nleExport.js";
 import { SAMPLE_IMAGE } from "./config/editor.js";
 import {
@@ -148,10 +149,22 @@ export function App({ hostSession = null }) {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showOfflineModal, setShowOfflineModal] = useState(false);
   const [showBrandKitModal, setShowBrandKitModal] = useState(false);
+  const [pinNoteMode, setPinNoteMode] = useState(false);
+  const handleInsertBrandedOverlayRef = useRef(null);
   useEffect(() => {
-    const handler = () => setShowBrandKitModal(true);
-    window.addEventListener("cutaura-open-brand-kit", handler);
-    return () => window.removeEventListener("cutaura-open-brand-kit", handler);
+    const openKit = () => setShowBrandKitModal(true);
+    const togglePin = () => setPinNoteMode((prev) => !prev);
+    const insertOverlay = (e) => {
+      void handleInsertBrandedOverlayRef.current?.(null, e?.detail?.variant || "lower-third");
+    };
+    window.addEventListener("cutaura-open-brand-kit", openKit);
+    window.addEventListener("cutaura-toggle-pin-mode", togglePin);
+    window.addEventListener("cutaura-insert-branded-overlay", insertOverlay);
+    return () => {
+      window.removeEventListener("cutaura-open-brand-kit", openKit);
+      window.removeEventListener("cutaura-toggle-pin-mode", togglePin);
+      window.removeEventListener("cutaura-insert-branded-overlay", insertOverlay);
+    };
   }, []);
   useEffect(() => {
     document.documentElement.setAttribute("data-studio-theme", studioTheme);
@@ -1438,6 +1451,19 @@ export function App({ hostSession = null }) {
     setSelectedTrack("overlay");
     notify(t("pipAddedHint", "Added as Picture-in-Picture. Drag, scale, or rotate in the preview."));
   };
+  handleInsertBrandedOverlayRef.current = async (kitArg = null, variant = "lower-third") => {
+    try {
+      const kit = kitArg || autoEdit.activeBrandKit;
+      const cardAsset = await createBrandedOverlayAsset(kit, variant);
+      imageUrlRefs.current.add(cardAsset.src);
+      setUserAssets((items) => [cardAsset, ...items]);
+      addVisualOverlay(cardAsset, { startTime: currentTime });
+      setTrackVisibility((v) => ({ ...v, overlay: true }));
+      notify(`Inserted ${kit?.name || "Brand"} ${variant === "hook" ? "Hook Card" : "Lower-Third"} onto timeline!`);
+    } catch {
+      notify("Could not generate branded graphic card.");
+    }
+  };
   const updateVisualOverlayById = (overlayId, transform) => {
     if (!overlayId || trackLocks.overlay) return;
     setVisualOverlaySegments((items) => items.map((item) => {
@@ -2264,6 +2290,9 @@ export function App({ hostSession = null }) {
           timelineScrubbingRef={timelineScrubbingRef}
           activeBrandKit={autoEdit.activeBrandKit}
           pinnedNotes={autoEdit.pinnedNotes}
+          pinNoteMode={pinNoteMode}
+          onTogglePinNoteMode={(next) => setPinNoteMode((prev) => (typeof next === "boolean" ? next : !prev))}
+          onPinNoteAtFrame={(payload) => autoEdit.pinNote(payload)}
           effectClips={trackVisibility.effects === false ? [] : faceAttachments.previewClips}
           effectVision={previewVisionAnalysis}
           alignmentPrimaryRange={previewVisualRange}
@@ -2419,6 +2448,10 @@ export function App({ hostSession = null }) {
           quickStartActions={{
             onUploadClick: () => fileInputRef.current?.click(),
             onLoadDemo: () => { void loadDemoProject(); },
+            onOpenAutoEdit: () => {
+              setActiveTool("smart");
+              setSmartMode?.("auto-edit");
+            },
             onOpenVoiceCaptions: () => setActiveTool("caption"),
             onOpenTemplates: () => setActiveTool("templates"),
             onOpenRepair: () => setActiveTool("effects"),
@@ -2954,6 +2987,7 @@ export function App({ hostSession = null }) {
         onUpdateKit={autoEdit.updateBrandKit}
         onAddKit={autoEdit.addBrandKit}
         onApplyToProject={autoEdit.applyBrandKitToProject}
+        onInsertOverlay={(kit, variant) => { void handleInsertBrandedOverlayRef.current?.(kit, variant); }}
       />
       {toast ? <div className="toast">{toast}</div> : null}
     </main>

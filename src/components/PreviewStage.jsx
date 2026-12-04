@@ -289,6 +289,9 @@ export function PreviewStage({
   visualLocalTime = 0,
   activeBrandKit = null,
   pinnedNotes = [],
+  pinNoteMode = false,
+  onTogglePinNoteMode,
+  onPinNoteAtFrame,
   visualMaskEditable = false,
   onUpdateVisualMask,
   timelineVisualSelected = false,
@@ -810,6 +813,38 @@ export function PreviewStage({
     </div>
   ) : null;
 
+  const [draftPin, setDraftPin] = useState(null);
+  const [draftPinText, setDraftPinText] = useState("");
+  const [draftPinTag, setDraftPinTag] = useState("Pacing");
+  const [draftPinFuture, setDraftPinFuture] = useState(true);
+
+  const handleFramePinClick = (event) => {
+    if (!pinNoteMode || !previewCanvasRef.current) return;
+    if (event.target.closest?.("[data-pin-ui]")) return;
+    const rect = previewCanvasRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.max(8, Math.min(92, ((event.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(10, Math.min(90, ((event.clientY - rect.top) / rect.height) * 100));
+    setDraftPin({ x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), time: currentTime });
+    setDraftPinText("");
+  };
+
+  const commitDraftPin = (event) => {
+    event.preventDefault();
+    if (!draftPin || !draftPinText.trim()) return;
+    onPinNoteAtFrame?.({
+      x: draftPin.x,
+      y: draftPin.y,
+      time: draftPin.time,
+      tag: draftPinTag,
+      text: draftPinText.trim(),
+      applyToFuture: draftPinFuture,
+    });
+    setDraftPin(null);
+    setDraftPinText("");
+    onTogglePinNoteMode?.(false);
+  };
+
   const previewStage = (
     <section
       className={`preview-stage ${isFocusPreviewOpen ? `is-focus-preview is-focus-${focusPreviewOrientation}` : ""}`}
@@ -879,8 +914,15 @@ export function PreviewStage({
             data-hidden-label={t("imageHidden")}
             onContextMenu={openContextMenu}
             onKeyDown={event => { if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) openContextMenu(event); }}
-            style={activePreviewFrameStyle}
+            style={{
+              ...activePreviewFrameStyle,
+              ...(pinNoteMode ? { cursor: "crosshair" } : {}),
+            }}
             onPointerDown={(event) => {
+              if (pinNoteMode) {
+                handleFramePinClick(event);
+                return;
+              }
               if (event.target === event.currentTarget) onDeselectVisuals?.();
             }}
           >
@@ -1327,29 +1369,123 @@ export function PreviewStage({
                 <span>{activeBrandKit.channelHandle || activeBrandKit.name}</span>
               </div>
             ) : null}
-            {pinnedNotes.filter((note) => Math.abs((Number(note.time) || 0) - currentTime) <= 0.8).map((note) => (
+            {pinnedNotes.map((note, idx) => {
+              const isVisibleNow = Math.abs((Number(note.time) || 0) - currentTime) <= 0.85;
+              if (!isVisibleNow) return null;
+              const px = Number.isFinite(Number(note.x)) ? Number(note.x) : 84;
+              const py = Number.isFinite(Number(note.y)) ? Number(note.y) : 16;
+              return (
+                <div
+                  key={note.id}
+                  data-pin-ui="true"
+                  style={{
+                    position: "absolute",
+                    left: `${px}%`,
+                    top: `${py}%`,
+                    transform: "translate(-14px, -14px)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "4px 9px 4px 5px",
+                    borderRadius: 999,
+                    background: "rgba(14, 16, 22, 0.9)",
+                    border: "1px solid rgba(255, 107, 61, 0.78)",
+                    color: "#fff",
+                    fontSize: 11,
+                    boxShadow: "0 8px 20px rgba(0,0,0,0.48)",
+                    pointerEvents: "none",
+                    zIndex: 11,
+                    maxWidth: 210,
+                  }}
+                >
+                  <span style={{ width: 18, height: 18, borderRadius: 999, background: "#ff6b3d", color: "#fff", fontSize: 10, fontWeight: 800, display: "grid", placeItems: "center", flexShrink: 0 }}>
+                    {idx + 1}
+                  </span>
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <strong style={{ color: "#ffb199", marginRight: 4 }}>{note.tag}:</strong>
+                    {note.text}
+                  </span>
+                </div>
+              );
+            })}
+            {pinNoteMode && !draftPin ? (
               <div
-                key={note.id}
+                data-pin-ui="true"
                 style={{
                   position: "absolute",
-                  top: 12,
-                  right: 12,
-                  maxWidth: 220,
-                  padding: "5px 10px",
-                  borderRadius: 9,
-                  background: "rgba(14, 16, 22, 0.86)",
-                  border: "1px solid rgba(255, 107, 61, 0.65)",
+                  bottom: 12,
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  padding: "5px 12px",
+                  borderRadius: 999,
+                  background: "rgba(255, 107, 61, 0.92)",
                   color: "#fff",
-                  fontSize: 11,
-                  boxShadow: "0 6px 18px rgba(0,0,0,0.45)",
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  boxShadow: "0 6px 18px rgba(0,0,0,0.4)",
                   pointerEvents: "none",
-                  zIndex: 9,
+                  zIndex: 12,
                 }}
               >
-                <strong style={{ color: "#ff8c66", marginRight: 5 }}>[{note.tag}]</strong>
-                <span>{note.text}</span>
+                Click anywhere on frame to pin review note
               </div>
-            ))}
+            ) : null}
+            {draftPin ? (
+              <form
+                data-pin-ui="true"
+                onSubmit={commitDraftPin}
+                onPointerDown={(e) => e.stopPropagation()}
+                style={{
+                  position: "absolute",
+                  left: `${Math.min(72, Math.max(8, draftPin.x))}%`,
+                  top: `${Math.min(72, Math.max(10, draftPin.y))}%`,
+                  width: 230,
+                  padding: 9,
+                  borderRadius: 11,
+                  background: "rgba(15, 17, 24, 0.96)",
+                  border: "1px solid rgba(255, 107, 61, 0.8)",
+                  boxShadow: "0 14px 32px rgba(0,0,0,0.55)",
+                  display: "grid",
+                  gap: 6,
+                  zIndex: 20,
+                  color: "#fff",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11 }}>
+                  <strong style={{ color: "#ff9c7a" }}>Pin @ {formatTime(draftPin.time)}</strong>
+                  <select
+                    value={draftPinTag}
+                    onChange={(e) => setDraftPinTag(e.target.value)}
+                    style={{ background: "#1b1e29", color: "#fff", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 6, fontSize: 10.5, padding: "2px 4px" }}
+                  >
+                    <option value="Pacing">Pacing</option>
+                    <option value="Cut">Cut</option>
+                    <option value="Caption">Caption</option>
+                    <option value="Color">Color</option>
+                  </select>
+                </div>
+                <input
+                  autoFocus
+                  type="text"
+                  value={draftPinText}
+                  onChange={(e) => setDraftPinText(e.target.value)}
+                  placeholder="Note for this frame..."
+                  style={{ width: "100%", padding: "5px 7px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.2)", background: "#090b10", color: "#fff", fontSize: 11.5 }}
+                />
+                <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 10.5, opacity: 0.9 }}>
+                  <input type="checkbox" checked={draftPinFuture} onChange={(e) => setDraftPinFuture(e.target.checked)} style={{ accentColor: "#ff6b3d" }} />
+                  <span>Apply to future edits</span>
+                </label>
+                <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
+                  <button type="button" onClick={() => setDraftPin(null)} style={{ padding: "4px 8px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.18)", background: "transparent", color: "#fff", fontSize: 11, cursor: "pointer" }}>
+                    Cancel
+                  </button>
+                  <button type="submit" style={{ padding: "4px 10px", borderRadius: 6, border: "none", background: "#ff6b3d", color: "#fff", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
+                    Pin
+                  </button>
+                </div>
+              </form>
+            ) : null}
           </div>
         )}
       </div>
@@ -1378,6 +1514,15 @@ export function PreviewStage({
               <SkipForward size={18} weight="fill" />
             </IconButton>
           </div>
+          <button
+            className="fit-button desktop-fit-button"
+            type="button"
+            style={pinNoteMode ? { borderColor: "#ff6b3d", color: "#ff8c66", background: "rgba(255,107,61,0.14)" } : undefined}
+            onClick={() => onTogglePinNoteMode?.(!pinNoteMode)}
+            title="Click anywhere on preview frame to pin a review note"
+          >
+            {pinNoteMode ? "Pinning On" : "Pin Note"}
+          </button>
           <button
             className="fit-button desktop-fit-button"
             type="button"

@@ -5,6 +5,7 @@ import {
   FolderOpen,
   Layout,
   MagicWand,
+  Scissors,
   Sparkle,
   Waveform,
 } from "@phosphor-icons/react";
@@ -12,6 +13,7 @@ import {
 export function QuickStartHub({
   onUploadClick,
   onLoadDemo,
+  onOpenAutoEdit,
   onOpenVoiceCaptions,
   onOpenTemplates,
   onOpenRepair,
@@ -25,7 +27,7 @@ export function QuickStartHub({
           <img src="/icons/cutaura-logo.png" alt="CutAura Studio" />
           <div>
             <h2>Start Creating in Seconds</h2>
-            <p>Drop media anywhere, load a 1-click demo, or launch a local AI tool.</p>
+            <p>Drop raw footage, click Auto-Edit with zero prompts, or open a saved project.</p>
           </div>
         </div>
         <button type="button" className="cutaura-cmd-trigger" onClick={onOpenCommandPalette}>
@@ -37,8 +39,14 @@ export function QuickStartHub({
       <div className="quickstart-grid">
         <button type="button" className="quickstart-tile is-primary" onClick={onUploadClick}>
           <CloudArrowUp size={20} weight="duotone" color="#ff6b3d" />
-          <strong>Upload Media</strong>
+          <strong>Drop Raw Footage</strong>
           <span>MP4, MOV, PNG, MP3, WAV</span>
+        </button>
+
+        <button type="button" className="quickstart-tile" onClick={onOpenAutoEdit || onLoadDemo}>
+          <Scissors size={20} weight="duotone" color="#ff6b3d" />
+          <strong>Zero-Prompt Auto-Edit</strong>
+          <span>Dead-air trim, cuts &amp; color</span>
         </button>
 
         <button type="button" className="quickstart-tile" onClick={onLoadDemo}>
@@ -59,25 +67,26 @@ export function QuickStartHub({
           <span>Watermark &amp; HD upscale</span>
         </button>
 
-        <button type="button" className="quickstart-tile" onClick={onOpenTemplates}>
+        <button type="button" className="quickstart-tile" onClick={onOpenTemplates || onImportProject}>
           <Layout size={20} weight="duotone" color="#fbbf24" />
           <strong>Beat Templates</strong>
           <span>3D Cards &amp; Vortex</span>
-        </button>
-
-        <button type="button" className="quickstart-tile" onClick={onImportProject}>
-          <FolderOpen size={20} weight="duotone" color="#e2e8f0" />
-          <strong>Open .timeline</strong>
-          <span>Resume saved project</span>
         </button>
       </div>
 
       <div className="quickstart-footer">
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <FilmSlate size={13} /> Local WebGPU &amp; 4K WebCodecs Export
+          <FilmSlate size={13} /> Local WebGPU · Premiere / Resolve XML
         </span>
+        <button
+          type="button"
+          onClick={onImportProject}
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontSize: "inherit", padding: 0 }}
+        >
+          <FolderOpen size={13} /> Open .timeline Project
+        </button>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <Waveform size={13} /> Auto-Ducking · Speed Ramps · Sway
+          <Waveform size={13} /> Brand Kits · Zero Credits
         </span>
       </div>
     </div>
