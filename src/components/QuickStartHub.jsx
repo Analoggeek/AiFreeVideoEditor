@@ -25,59 +25,59 @@ export function QuickStartHub({
           <img src="/icons/cutaura-logo.png" alt="CutAura Studio" />
           <div>
             <h2>Start Creating in Seconds</h2>
-            <p>Drop media anywhere, load a 1-click demo, or launch an AI workflow locally.</p>
+            <p>Drop media anywhere, load a 1-click demo, or launch a local AI tool.</p>
           </div>
         </div>
         <button type="button" className="cutaura-cmd-trigger" onClick={onOpenCommandPalette}>
-          <span>Quick Command</span>
+          <span>Quick Edit</span>
           <span className="cutaura-kbd">⌘K</span>
         </button>
       </div>
 
       <div className="quickstart-grid">
         <button type="button" className="quickstart-tile is-primary" onClick={onUploadClick}>
-          <CloudArrowUp size={22} weight="duotone" color="#22d3ee" />
-          <strong>Upload Video / Photo</strong>
-          <span>MP4, WebM, MOV, JPG, PNG, MP3, WAV</span>
+          <CloudArrowUp size={20} weight="duotone" color="#ff6b3d" />
+          <strong>Upload Media</strong>
+          <span>MP4, MOV, PNG, MP3, WAV</span>
         </button>
 
         <button type="button" className="quickstart-tile" onClick={onLoadDemo}>
-          <Sparkle size={22} weight="duotone" color="#818cf8" />
-          <strong>1-Click Demo Project</strong>
-          <span>Load sample portrait + AI captions & timeline</span>
+          <Sparkle size={20} weight="duotone" color="#f59e0b" />
+          <strong>1-Click Demo</strong>
+          <span>Load sample &amp; captions</span>
         </button>
 
         <button type="button" className="quickstart-tile" onClick={onOpenVoiceCaptions}>
-          <ClosedCaptioning size={22} weight="duotone" color="#34d399" />
-          <strong>AI Voice & Captions</strong>
-          <span>Kokoro / Hojo TTS & Whisper auto-subtitles</span>
+          <ClosedCaptioning size={20} weight="duotone" color="#22c55e" />
+          <strong>Voice &amp; Captions</strong>
+          <span>Kokoro TTS &amp; Whisper</span>
         </button>
 
         <button type="button" className="quickstart-tile" onClick={onOpenRepair}>
-          <MagicWand size={22} weight="duotone" color="#f472b6" />
-          <strong>AI Repair & Upscale</strong>
-          <span>Remove watermarks & 4× NanoVSR restore</span>
+          <MagicWand size={20} weight="duotone" color="#fb7185" />
+          <strong>AI Repair &amp; 4×</strong>
+          <span>Watermark &amp; HD upscale</span>
         </button>
 
         <button type="button" className="quickstart-tile" onClick={onOpenTemplates}>
-          <Layout size={22} weight="duotone" color="#fbbf24" />
+          <Layout size={20} weight="duotone" color="#fbbf24" />
           <strong>Beat Templates</strong>
-          <span>3D Perspective, Spinning Cards & Vortex</span>
+          <span>3D Cards &amp; Vortex</span>
         </button>
 
         <button type="button" className="quickstart-tile" onClick={onImportProject}>
-          <FolderOpen size={22} weight="duotone" color="#38bdf8" />
-          <strong>Open .timeline Project</strong>
-          <span>Resume an offline portable project archive</span>
+          <FolderOpen size={20} weight="duotone" color="#e2e8f0" />
+          <strong>Open .timeline</strong>
+          <span>Resume saved project</span>
         </button>
       </div>
 
       <div className="quickstart-footer">
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <FilmSlate size={14} /> 100% Local-First WebGPU & WebCodecs Export
+          <FilmSlate size={13} /> Local WebGPU &amp; 4K WebCodecs Export
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <Waveform size={14} /> Auto-Ducking · Speed Ramps · Sway Motion
+          <Waveform size={13} /> Auto-Ducking · Speed Ramps · Sway
         </span>
       </div>
     </div>

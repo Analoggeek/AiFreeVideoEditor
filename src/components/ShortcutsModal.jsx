@@ -32,7 +32,7 @@ export function ShortcutsModal({ open, onClose }) {
       <div className="ca-modal">
         <div className="ca-modal-header">
           <h3>
-            <Keyboard size={20} color="#22d3ee" />
+            <Keyboard size={20} color="#ff6b3d" />
             <span>Keyboard Shortcuts</span>
           </h3>
           <button type="button" className="ca-close-btn" aria-label="Close" onClick={onClose}>

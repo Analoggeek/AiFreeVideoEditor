@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { agentDiscoveryLinkHeader, agentDiscoveryPlugin } from "./scripts/agent-discovery.mjs";
 
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
+const basePath = process.env.GITHUB_PAGES === "true" ? "/AiFreeVideoEditor/" : "/";
+
 const isolationHeaders = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "credentialless",
@@ -38,8 +40,36 @@ function editorRouteMiddleware() {
   };
 }
 
+function rewriteBasePathsPlugin(base) {
+  const cleanBase = base.endsWith("/") ? base : `${base}/`;
+  const rewriteText = (code) => {
+    if (cleanBase === "/") return code;
+    return code
+      .replace(/(["'`(])\/(assets|icons|vendor)\//g, `$1${cleanBase}$2/`)
+      .replace(/(["'`])\/(assets|icons|vendor)(["'`])/g, `$1${cleanBase}$2$3`);
+  };
+  return {
+    name: "cutaura-rewrite-base-paths",
+    enforce: "post",
+    generateBundle(_options, bundle) {
+      if (cleanBase === "/") return;
+      for (const item of Object.values(bundle)) {
+        if (item.type === "chunk" && typeof item.code === "string") {
+          item.code = rewriteText(item.code);
+        } else if (
+          item.type === "asset" &&
+          /\.(css|js|mjs|html)$/i.test(item.fileName) &&
+          typeof item.source === "string"
+        ) {
+          item.source = rewriteText(item.source);
+        }
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  base: process.env.GITHUB_PAGES === "true" ? "/AiFreeVideoEditor/" : "/",
+  base: basePath,
   build: {
     rollupOptions: {
       input: {
@@ -73,7 +103,7 @@ export default defineConfig({
     allowedHosts: true,
     headers: isolationHeaders,
     warmup: {
-      clientFiles: ["./src/website/main.jsx", "./src/main.jsx"],
+      clientFiles: ["./src/main.jsx"],
     },
   },
   preview: {
@@ -81,5 +111,5 @@ export default defineConfig({
     allowedHosts: true,
     headers: isolationHeaders,
   },
-  plugins: [editorRouteMiddleware(), agentDiscoveryPlugin(), react()],
+  plugins: [editorRouteMiddleware(), agentDiscoveryPlugin(), react(), rewriteBasePathsPlugin(basePath)],
 });

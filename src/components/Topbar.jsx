@@ -271,7 +271,7 @@ export function Topbar({
       <div className="project-cluster">
         <a
           className="cutaura-brand-pill"
-          href={typeof window !== "undefined" && window.cutAuraDesktop?.isDesktop ? "#studio" : "/"}
+          href={typeof window !== "undefined" && window.cutAuraDesktop?.isDesktop ? "#studio" : import.meta.env.BASE_URL || "/"}
           title="CutAura Studio Home & Offline Installers"
           onClick={(e) => {
             if (typeof window !== "undefined" && window.cutAuraDesktop?.isDesktop) e.preventDefault();
@@ -458,8 +458,8 @@ export function Topbar({
             title="Pro Audio Master & 1-Click Auto-Ducking"
             onClick={onOpenAudioMaster}
           >
-            <Waveform size={15} color="#22d3ee" />
-            <span className="cutaura-tool-pill-label">Auto-Duck</span>
+            <Waveform size={15} color="#ff6b3d" />
+            <span className="cutaura-tool-pill-label">Audio</span>
           </button>
         ) : null}
         {onOpenSwayMotion ? (
@@ -469,7 +469,7 @@ export function Topbar({
             title="Sway Motion Camera Presets"
             onClick={onOpenSwayMotion}
           >
-            <VideoCamera size={15} color="#818cf8" />
+            <VideoCamera size={15} color="#f59e0b" />
             <span className="cutaura-tool-pill-label">Sway</span>
           </button>
         ) : null}
