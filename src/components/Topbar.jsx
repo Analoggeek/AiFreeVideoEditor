@@ -63,7 +63,7 @@ import { IconButton, Popover } from "./ui.jsx";
 
 const COMMUNITY_LINKS = Object.freeze({
   discord: "https://discord.gg/uq2uvUTBr",
-  github: "https://github.com/MartinDelophy/ai-video-editor",
+  github: "https://github.com/Analoggeek/AiFreeVideoEditor",
   x: "https://x.com/delophy37406",
 });
 
@@ -248,7 +248,7 @@ export function Topbar({
     { id: "help", label: t("desktopHelp"), items: [
       { key: "desktopGuide", icon: BookOpen, href: "/how-it-works/", external: true },
       item("desktopShortcuts", () => { setShowSettings(true); setShortcutRequest(value => value + 1); }),
-      { key: "desktopFeedback", icon: Bug, href: "https://github.com/MartinDelophy/ai-video-editor/issues", external: true }, null,
+      { key: "desktopFeedback", icon: Bug, href: "https://github.com/Analoggeek/AiFreeVideoEditor/issues", external: true }, null,
       { key: "desktopAbout", icon: Info, href: "/features/", external: true },
     ] },
   ];

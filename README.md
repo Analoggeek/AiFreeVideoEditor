@@ -19,7 +19,7 @@
 
 ## About
 
-**CutAura Studio** is a next-generation, privacy-first AI video editor engineered on top of [`MartinDelophy/ai-video-editor`](https://github.com/MartinDelophy/ai-video-editor). Every timeline edit, AI voiceover, subtitle, music track, watermark repair, and 4K MP4/WebM export runs **100% locally** on your hardware using **WebGPU**, **WebAssembly**, and **WebCodecs**—with zero cloud uploads or subscriptions.
+**CutAura Studio** is a next-generation, privacy-first AI video editor built for creators who want studio power without cloud lock-in. Every timeline cut, smart auto-edit, animated caption, AI voiceover, music track, watermark repair, and 4K MP4/WebM export runs **100% locally** on your hardware using **WebGPU**, **WebAssembly**, and **WebCodecs**—with zero cloud uploads or subscriptions.
 
 ---
 
@@ -112,7 +112,8 @@ AiFreeVideoEditor/
 
 ---
 
-## Acknowledgments & License
+## Tech Stack & License
 
-- Built on the open-source foundation of [**MartinDelophy/ai-video-editor**](https://github.com/MartinDelophy/ai-video-editor).
+- Built with React 19, Vite 6, Electron 35, WebCodecs, WebGPU, ONNX Runtime Web, and MediaPipe.
+- Creator Caption Styles powered by [`Analoggeek/AiFreeCaption`](https://github.com/Analoggeek/AiFreeCaption).
 - Released under the [**MIT License**](LICENSE).

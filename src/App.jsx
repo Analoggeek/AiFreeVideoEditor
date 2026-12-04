@@ -874,7 +874,9 @@ export function App({ hostSession = null }) {
     setTrackVisibility((current) => ({ ...current, caption: true }));
   };
   const autoEdit = useAutoEdit({
-    language: activeLanguage, visualSegments, captionSegments, commitCaptionSegments, setCaptionsEnabled,
+    language: activeLanguage, visualSegments, setVisualSegments, sourceAudioBlob,
+    captionSegments, commitCaptionSegments, setCaptionsEnabled,
+    setCaptionStyle, setCaptionStylePresetId, setCaptionSize,
     setTrackVisibility, setSelectedSegmentId, setSelectedTrack, notify, t,
   });
   const {

@@ -1266,7 +1266,7 @@ export function ToolPanel(props) {
       )) || "custom"
       : captionPosition;
     const presetLabel = selectedCaptionStylePreset
-      ? (selectedCaptionStylePreset.labelKey ? t(selectedCaptionStylePreset.labelKey) : selectedCaptionStylePreset.name)
+      ? (selectedCaptionStylePreset.name || (selectedCaptionStylePreset.labelKey ? t(selectedCaptionStylePreset.labelKey) : selectedCaptionStylePreset.id))
       : t("captionStyleModified");
     return (
       <div className="tool-panel caption-tool-panel">
@@ -1287,10 +1287,29 @@ export function ToolPanel(props) {
             </div>
             <div className="caption-style-library-section">
               <span>{t("captionBuiltInPresets")}</span>
-              {BUILTIN_CAPTION_STYLE_PRESETS.map((preset) => <button type="button" key={preset.id} onClick={() => applyCaptionStylePreset(preset)}><i className={`caption-style-sample ${preset.sampleClass}`}>Aa</i><strong>{t(preset.labelKey)}</strong>{captionStylePresetId === preset.id && !editingCurrentCaption ? <Check size={15} weight="bold" /> : null}</button>)}
+              {BUILTIN_CAPTION_STYLE_PRESETS.map((preset) => <button type="button" key={preset.id} onClick={() => applyCaptionStylePreset(preset)}><i className={`caption-style-sample ${preset.sampleClass}`}>Aa</i><strong>{preset.name || t(preset.labelKey)}</strong>{captionStylePresetId === preset.id && !editingCurrentCaption ? <Check size={15} weight="bold" /> : null}</button>)}
             </div>
             <button className="caption-style-save-row" type="button" onClick={saveCurrentCaptionStyle}><Plus size={15} weight="bold" />{t("captionSaveAsStyle")}</button>
           </div> : null}
+        </div>
+        <div className="ca-caption-preset-grid" aria-label="Caption style presets">
+          {BUILTIN_CAPTION_STYLE_PRESETS.filter((preset) => preset.previewThumb).slice(0, 12).map((preset) => {
+            const active = captionStylePresetId === preset.id && !editingCurrentCaption;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                className={`ca-caption-preset-card ${active ? "is-active" : ""}`}
+                onClick={() => applyCaptionStylePreset(preset)}
+              >
+                <div className="ca-caption-preset-thumb">
+                  <img src={preset.previewThumb} alt={preset.name} loading="lazy" />
+                </div>
+                <strong>{preset.name || t(preset.labelKey)}</strong>
+                <span>{preset.tagline || ""}</span>
+              </button>
+            );
+          })}
         </div>
         <div className="caption-edit-target" role="tablist" aria-label={t("captionEditTarget")}>
           <button type="button" className={captionEditTarget === "master" ? "is-active" : ""} onClick={() => setCaptionEditTarget("master")}>{t("captionDefaultStyleTab")}</button>

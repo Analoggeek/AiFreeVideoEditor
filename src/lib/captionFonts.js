@@ -17,6 +17,7 @@ const font = (id, family, label, options = {}) => ({
   sample: options.sample || "字幕 Caption",
   googleFamily: options.googleFamily === false ? "" : (options.googleFamily || family),
   file: options.file || `${id}/font.ttf`,
+  localUrl: options.localUrl || "",
   fallback: options.fallback || SYSTEM_CAPTION_STACK,
   license: options.license || "OFL-1.1",
 });
@@ -102,6 +103,16 @@ export const CAPTION_FONT_CATALOG = [
   font("sarabun", "Sarabun", "Sarabun", { weight: 700, category: "sans", sample: "คำบรรยายสบายตา" }),
   font("mitr", "Mitr", "Mitr", { weight: 700, category: "rounded", sample: "คำบรรยายเป็นมิตร" }),
   font("chonburi", "Chonburi", "Chonburi", { category: "display", sample: "คำบรรยายศิลป์" }),
+
+  // Bundled AiFreeCaption high-impact fonts (work 100% offline)
+  font("anton", "Anton", "Anton (Impact)", { weight: 400, category: "display", sample: "BIG PUNCH CAPTIONS", localUrl: "/fonts/captions/anton.woff2" }),
+  font("montserrat-black", "Montserrat", "Montserrat Black", { weight: 900, category: "display", sample: "HORMOZI STYLE", localUrl: "/fonts/captions/montserrat-black.ttf" }),
+  font("poppins-black", "Poppins", "Poppins Black", { weight: 900, category: "display", sample: "आज हम सीखेंगे", localUrl: "/fonts/captions/poppins-black.ttf" }),
+  font("titan-one", "Titan One", "Titan One", { weight: 400, category: "display", sample: "WAIT FOR IT", localUrl: "/fonts/captions/titan-one.ttf" }),
+  font("righteous", "Righteous", "Righteous", { weight: 400, category: "display", sample: "LEVEL UP NOW", localUrl: "/fonts/captions/righteous.ttf" }),
+  font("bangers", "Bangers", "Bangers Comic", { weight: 400, category: "display", sample: "NO WAY!", localUrl: "/fonts/captions/bangers.ttf" }),
+  font("bowlby-one", "Bowlby One", "Bowlby One", { weight: 400, category: "display", sample: "BIGGEST EVER", localUrl: "/fonts/captions/bowlby-one.ttf" }),
+  font("space-mono-bold", "Space Mono", "Space Mono Bold", { weight: 700, category: "mono", sample: "TYPE AS YOU TALK", localUrl: "/fonts/captions/space-mono-bold.woff2" }),
 ];
 
 CAPTION_FONT_CATALOG.push(...CAPTION_FONT_ADDITIONS.map((item) => ({ ...font(item.id, item.family, item.label, item), ...item })));
@@ -109,9 +120,10 @@ CAPTION_FONT_CATALOG.push(...CAPTION_FONT_ADDITIONS.map((item) => ({ ...font(ite
 const BY_ID = new Map(CAPTION_FONT_CATALOG.map((item) => [item.id, item]));
 
 const LATIN_FONT_IDS = [
-  "inter", "montserrat", "poppins", "oswald", "barlow-condensed",
-  "playfair-display", "bebas-neue", "caveat", "lobster", "libre-baskerville",
-  "lato", "raleway", "nunito-sans", "lora",
+  "inter", "montserrat", "montserrat-black", "poppins", "poppins-black", "anton",
+  "oswald", "barlow-condensed", "playfair-display", "bebas-neue", "titan-one",
+  "righteous", "bangers", "bowlby-one", "space-mono-bold",
+  "caveat", "lobster", "libre-baskerville", "lato", "raleway", "nunito-sans", "lora",
 ];
 
 const FONT_IDS_BY_LANGUAGE = {
@@ -197,6 +209,19 @@ const loadedFontFaces = new Map();
 const FONT_CACHE_NAME = "timeline-studio-caption-fonts-v1";
 
 async function loadMirroredFont(selected) {
+  if (selected.localUrl && globalThis.FontFace) {
+    const res = await fetch(selected.localUrl);
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      const face = new FontFace(selected.family, buf, {
+        style: "normal", weight: String(selected.weight), display: "swap",
+      });
+      await face.load();
+      document.fonts.add(face);
+      loadedFontFaces.set(selected.id, { face, objectUrl: "" });
+      return true;
+    }
+  }
   if (!CAPTION_FONT_REVISION || !globalThis.FontFace) return false;
   const additions = selected.pack === "additions-v2";
   const revision = additions ? CAPTION_FONT_ADDITIONS_HF_REVISION : CAPTION_FONT_REVISION;

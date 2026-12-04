@@ -16,6 +16,7 @@ const CHINESE_ASR_CONTEXT_REPLACEMENTS = [
 const UI_LANGUAGE_TO_WHISPER_LANGUAGE = {
   zh: "zh",
   en: "en",
+  hi: "hi",
   ja: "ja",
   ko: "ko",
   es: "es",
@@ -27,11 +28,14 @@ const UI_LANGUAGE_TO_WHISPER_LANGUAGE = {
   it: "it",
   id: "id",
   ru: "ru",
+  ar: "ar",
+  mr: "mr",
 };
 
 const WHISPER_LANGUAGE_NAMES = {
   zh: "中文",
   en: "English",
+  hi: "हिन्दी (Hindi)",
   ja: "日本語",
   ko: "한국어",
   es: "Español",
@@ -43,6 +47,8 @@ const WHISPER_LANGUAGE_NAMES = {
   it: "Italiano",
   id: "Bahasa Indonesia",
   ru: "Русский",
+  ar: "العربية",
+  mr: "मराठी",
 };
 
 let transcriberState = null;
@@ -248,7 +254,11 @@ async function getTranscriber(onProgress) {
       modelId,
       promise: (async () => {
         const { env, pipeline } = await import("@huggingface/transformers");
-        env.useBrowserCache = false;
+        env.useBrowserCache = true;
+        if (!globalThis.crossOriginIsolated && env.backends?.onnx?.wasm) {
+          env.backends.onnx.wasm.numThreads = 1;
+          env.backends.onnx.wasm.proxy = false;
+        }
         const reportModelLoadProgress = createModelLoadProgressCallback(onProgress);
         return pipeline("automatic-speech-recognition", modelId, {
           dtype: "q8",

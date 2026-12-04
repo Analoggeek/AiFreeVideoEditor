@@ -45,8 +45,8 @@ function rewriteBasePathsPlugin(base) {
   const rewriteText = (code) => {
     if (cleanBase === "/") return code;
     return code
-      .replace(/(["'`(])\/(assets|icons|vendor)\//g, `$1${cleanBase}$2/`)
-      .replace(/(["'`])\/(assets|icons|vendor)(["'`])/g, `$1${cleanBase}$2$3`);
+      .replace(/(["'`(])\/(assets|icons|vendor|fonts)\//g, `$1${cleanBase}$2/`)
+      .replace(/(["'`])\/(assets|icons|vendor|fonts)(["'`])/g, `$1${cleanBase}$2$3`);
   };
   return {
     name: "cutaura-rewrite-base-paths",

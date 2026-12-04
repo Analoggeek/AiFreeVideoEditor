@@ -6,6 +6,7 @@ const LANGUAGE_DETECTION_SECONDS = 20;
 const UI_LANGUAGE_TO_WHISPER_LANGUAGE = {
   zh: "zh",
   en: "en",
+  hi: "hi",
   ja: "ja",
   ko: "ko",
   es: "es",
@@ -17,11 +18,17 @@ const UI_LANGUAGE_TO_WHISPER_LANGUAGE = {
   it: "it",
   id: "id",
   ru: "ru",
+  ar: "ar",
+  mr: "mr",
+  ta: "ta",
+  te: "te",
+  bn: "bn",
 };
 
 const WHISPER_LANGUAGE_NAMES = {
   zh: "中文",
   en: "English",
+  hi: "हिन्दी (Hindi)",
   ja: "日本語",
   ko: "한국어",
   es: "Español",
@@ -33,6 +40,11 @@ const WHISPER_LANGUAGE_NAMES = {
   it: "Italiano",
   id: "Bahasa Indonesia",
   ru: "Русский",
+  ar: "العربية",
+  mr: "मराठी",
+  ta: "தமிழ்",
+  te: "తెలుగు",
+  bn: "বাংলা",
 };
 
 let transcriberState = null;
@@ -132,12 +144,16 @@ function getPreferredInferenceDevice() {
 
 async function createTranscriber(requestId, device, localModelRoot) {
   const { env, pipeline } = await import("@huggingface/transformers");
-  // The app's service worker is the single cache owner for large model files.
-  // A second Transformers Cache Storage copy can exhaust the site quota after
-  // other local AI workflows have already downloaded their models.
-  env.useBrowserCache = false;
+  // Enable browser Cache API in hosted web mode (e.g. GitHub Pages) so
+  // downloaded Whisper weights persist offline without re-downloading.
+  env.useBrowserCache = !localModelRoot;
   env.allowRemoteModels = !localModelRoot;
   env.allowLocalModels = Boolean(localModelRoot);
+  // GitHub Pages and non-COOP/COEP origins lack SharedArrayBuffer; force single-threaded WASM so ONNX never stalls.
+  if (!self.crossOriginIsolated && env.backends?.onnx?.wasm) {
+    env.backends.onnx.wasm.numThreads = 1;
+    env.backends.onnx.wasm.proxy = false;
+  }
   if (localModelRoot) {
     const root = new URL(localModelRoot, self.location.origin);
     if (root.origin !== self.location.origin || root.pathname !== "/local-components/whisper/") throw new Error("Invalid local model source.");
