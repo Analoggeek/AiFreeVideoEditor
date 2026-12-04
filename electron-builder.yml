@@ -1,0 +1,81 @@
+appId: studio.cutaura.editor
+productName: CutAura Studio
+copyright: Copyright © 2026 CutAura Studio Contributors (MIT)
+directories:
+  output: dist-electron
+  buildResources: build
+files:
+  - dist/**/*
+  - electron/**/*
+  - build/icons/**/*
+  - package.json
+asar: true
+asarUnpack:
+  - dist/vendor/**/*
+  - dist/assets/**/*.wasm
+mac:
+  category: public.app-category.video
+  icon: build/icons/icon.png
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  identity: null
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+        - universal
+    - target: zip
+      arch:
+        - x64
+        - arm64
+        - universal
+  artifactName: CutAura-Studio-${version}-mac-${arch}.${ext}
+dmg:
+  title: CutAura Studio Offline Installer
+  icon: build/icons/icon.png
+  backgroundColor: "#07090f"
+  window:
+    width: 600
+    height: 400
+  contents:
+    - x: 150
+      y: 190
+    - x: 450
+      y: 190
+      type: link
+      path: /Applications
+win:
+  icon: build/icons/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+        - arm64
+    - target: portable
+      arch:
+        - x64
+  artifactName: CutAura-Studio-${version}-win-${arch}-${target}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: CutAura Studio
+  installerIcon: build/icons/icon.ico
+  uninstallerIcon: build/icons/icon.ico
+  installerHeaderIcon: build/icons/icon.ico
+linux:
+  category: AudioVideo;Video;AudioVideoEditing
+  icon: build/icons/icon.png
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: tar.gz
+      arch:
+        - x64
+  artifactName: CutAura-Studio-${version}-linux-${arch}.${ext}
+publish:
+  provider: github
