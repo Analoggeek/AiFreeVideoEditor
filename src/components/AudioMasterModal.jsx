@@ -70,7 +70,7 @@ export function AudioMasterModal({
       <div className="ca-modal">
         <div className="ca-modal-header">
           <h3>
-            <Waveform size={20} color="#22d3ee" />
+            <Waveform size={20} color="#ff6b3d" />
             <span>Pro Audio Master & 1-Click Auto-Ducking</span>
           </h3>
           <button type="button" className="ca-close-btn" aria-label="Close" onClick={onClose}>
@@ -79,7 +79,7 @@ export function AudioMasterModal({
         </div>
 
         <div style={{ display: "grid", gap: 12 }}>
-          <div style={{ padding: 14, borderRadius: 13, background: "rgba(34,211,238,0.08)", border: "1px solid rgba(34,211,238,0.25)", display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ padding: 14, borderRadius: 13, background: "rgba(255,107,61,0.08)", border: "1px solid rgba(255,107,61,0.28)", display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
               <div>
                 <strong style={{ fontSize: 13.5, display: "block" }}>Smart Music Auto-Ducking</strong>
@@ -99,7 +99,7 @@ export function AudioMasterModal({
 
           <div>
             <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
-              <SlidersHorizontal size={15} color="#818cf8" /> Mastering EQ & Loudness Presets (-14 LUFS Target)
+              <SlidersHorizontal size={15} color="#f59e0b" /> Mastering EQ &amp; Loudness Presets (-14 LUFS Target)
             </div>
             <div className="ca-preset-grid">
               {EQ_PRESETS.map((preset) => (
@@ -111,7 +111,7 @@ export function AudioMasterModal({
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <strong>{preset.title}</strong>
-                    {selectedPreset === preset.id ? <CheckCircle size={15} weight="fill" color="#22d3ee" /> : null}
+                    {selectedPreset === preset.id ? <CheckCircle size={15} weight="fill" color="#ff6b3d" /> : null}
                   </div>
                   <span>{preset.desc}</span>
                 </button>

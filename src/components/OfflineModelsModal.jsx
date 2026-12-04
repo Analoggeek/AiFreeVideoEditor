@@ -50,7 +50,7 @@ export function OfflineModelsModal({ open, onClose }) {
         <div className="ca-preset-grid">
           <div className="ca-preset-card">
             <strong style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <Cpu size={15} color="#22d3ee" /> Runtime Environment
+              <Cpu size={15} color="#ff6b3d" /> Runtime Environment
             </strong>
             <span>
               {isDesktop
@@ -60,7 +60,7 @@ export function OfflineModelsModal({ open, onClose }) {
           </div>
           <div className="ca-preset-card">
             <strong style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <Database size={15} color="#818cf8" /> WebGPU & Model Cache
+              <Database size={15} color="#f59e0b" /> WebGPU &amp; Model Cache
             </strong>
             <span>
               WebGPU: {webGpuSupported ? "Available" : "WASM Fallback"} ·{" "}

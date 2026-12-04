@@ -70,7 +70,7 @@ export function SwayMotionModal({ open, onClose, segment, onUpdateSegment, onNot
       <div className="ca-modal">
         <div className="ca-modal-header">
           <h3>
-            <VideoCamera size={20} color="#22d3ee" />
+            <VideoCamera size={20} color="#ff6b3d" />
             <span>Sway Motion & Procedural Camera Presets</span>
           </h3>
           <button type="button" className="ca-close-btn" aria-label="Close" onClick={onClose}>
@@ -98,7 +98,7 @@ export function SwayMotionModal({ open, onClose, segment, onUpdateSegment, onNot
               onClick={() => applySway(preset)}
             >
               <strong style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <Sparkle size={14} color="#22d3ee" weight="fill" /> {preset.title}
+                <Sparkle size={14} color="#f59e0b" weight="fill" /> {preset.title}
               </strong>
               <span>{preset.desc}</span>
             </button>

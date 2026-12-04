@@ -44,7 +44,7 @@ export function CommandPalette({ open, onClose, commands = [] }) {
       <div className="ca-modal" style={{ maxWidth: 580 }}>
         <div className="ca-modal-header">
           <h3>
-            <Command size={19} color="#22d3ee" />
+            <Command size={19} color="#ff6b3d" />
             <span>CutAura Quick Command & Local AI Bar</span>
           </h3>
           <button type="button" className="ca-close-btn" aria-label="Close" onClick={onClose}>
@@ -95,7 +95,7 @@ export function CommandPalette({ open, onClose, commands = [] }) {
                 onClick={() => runItem(cmd)}
               >
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
-                  <Lightning size={15} color="#22d3ee" weight="duotone" />
+                  <Lightning size={15} color="#ff6b3d" weight="duotone" />
                   <span>
                     <strong style={{ display: "block", fontSize: 13 }}>{cmd.label}</strong>
                     {cmd.category ? <small style={{ color: "var(--ca-muted)", fontSize: 11 }}>{cmd.category}</small> : null}
