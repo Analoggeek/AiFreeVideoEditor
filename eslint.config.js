@@ -36,6 +36,16 @@ export default [
     },
   },
   {
+    files: ["electron/**/*.cjs"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "commonjs",
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+  {
     files: ["**/*.test.js", "**/*.test.jsx"],
     languageOptions: {
       globals: globals.node,

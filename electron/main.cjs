@@ -85,7 +85,7 @@ function startStaticOfflineServer(distDir) {
           "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=31536000",
         });
         fs.createReadStream(targetPath).pipe(res);
-      } catch (err) {
+      } catch {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
         res.end("Not found");
       }

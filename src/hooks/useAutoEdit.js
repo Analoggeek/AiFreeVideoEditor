@@ -1,11 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createAutoEditTranslator, createFrameCaptionSession, extractAutoEditFrames, generateFrameCaptions, generateImageVoiceoverText, probeBuiltInAI } from "../lib/autoEdit.js";
+import { runUniversalAutoEdit } from "../lib/smartAutoEdit.js";
+import { transcribeAudioToCaptionSegments } from "../lib/asr.js";
+import { getCaptionStylePreset, applyCaptionPresetToStyle } from "../lib/captionStyles.js";
 import { getVisualSegmentsTotal, makeId } from "../lib/timeline.js";
 
-export function useAutoEdit({ language, visualSegments, captionSegments, commitCaptionSegments, setCaptionsEnabled, setTrackVisibility, setSelectedSegmentId, setSelectedTrack, notify, t }) {
+export function useAutoEdit({
+  language, visualSegments, setVisualSegments, sourceAudioBlob,
+  captionSegments, commitCaptionSegments, setCaptionsEnabled,
+  setCaptionStyle, setCaptionStylePresetId, setCaptionSize,
+  setTrackVisibility, setSelectedSegmentId, setSelectedTrack, notify, t,
+}) {
   const [support, setSupport] = useState({ availability: "unknown", reason: "", language: "en" });
   const [job, setJob] = useState({ running: false, progress: 0, phase: "" });
   const [review, setReview] = useState({ open: false, candidates: [], captions: [], segments: [], error: "" });
+  const [smartOptions, setSmartOptions] = useState({
+    smartCuts: true,
+    autoTransitions: true,
+    autoAnimations: true,
+    autoColorCorrect: true,
+    autoCaptions: true,
+  });
+  const [lastSummary, setLastSummary] = useState(null);
   const abortRef = useRef(null);
   const supportDownloadAttemptRef = useRef(0);
   const candidateUrlsRef = useRef([]);
@@ -215,5 +231,98 @@ export function useAutoEdit({ language, visualSegments, captionSegments, commitC
     notify(t("autoEditDone"));
     closeReview();
   };
-  return { support, job, review, checkSupport, prepareSupport, run, generateImageCaption, cancel, closeReview, applyCaptions };
+
+  const runSmartAutoEdit = useCallback(async () => {
+    if (!visualSegments.length || job.running) return;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLastSummary(null);
+    setJob({ running: true, progress: 5, phase: "Starting Universal AI Auto-Edit..." });
+
+    try {
+      const { editedSegments, stats } = await runUniversalAutoEdit({
+        visualSegments,
+        sourceAudioBlob,
+        options: smartOptions,
+        onProgress: ({ progress, phase }) => setJob({ running: true, progress, phase }),
+      });
+
+      controller.signal.throwIfAborted();
+      if (setVisualSegments) {
+        setVisualSegments(editedSegments);
+      }
+
+      let captionCount = 0;
+      let captionNote = "";
+      if (smartOptions.autoCaptions && sourceAudioBlob) {
+        try {
+          setJob({ running: true, progress: 80, phase: "Downloading / running Whisper AI captions..." });
+          const asrResult = await transcribeAudioToCaptionSegments(sourceAudioBlob, {
+            preferredLanguage: language || "en",
+            timelineOffset: 0,
+            grouping: "phrases",
+            signal: controller.signal,
+            onProgress: ({ progress, phase }) => {
+              const scaled = 80 + Math.round((Number(progress) || 0) * 0.18);
+              setJob({ running: true, progress: Math.min(98, scaled), phase: phase || "Generating AI Captions..." });
+            },
+          });
+          if (asrResult?.segments?.length) {
+            captionCount = asrResult.segments.length;
+            const hasDevanagari = /[\u0900-\u097F]/.test(asrResult.text || "");
+            const chosenPreset = getCaptionStylePreset(hasDevanagari ? "devanagari-bold" : "hormozi");
+            if (chosenPreset && setCaptionStyle && setCaptionStylePresetId) {
+              setCaptionStyle((prev) => applyCaptionPresetToStyle(prev, chosenPreset));
+              setCaptionStylePresetId(chosenPreset.id);
+              setCaptionSize?.(chosenPreset.captionSize);
+            }
+            commitCaptionSegments(asrResult.segments, `Auto-Edit added ${captionCount} captions`, 0);
+            setCaptionsEnabled(true);
+            setTrackVisibility((v) => ({ ...v, caption: true }));
+          }
+        } catch (err) {
+          if (err?.name === "AbortError") throw err;
+          console.warn("Smart Auto-Edit captions skipped:", err);
+          captionNote = " (captions skipped — check internet for first Whisper download)";
+        }
+      }
+
+      const summary = {
+        ...stats,
+        captionsAdded: captionCount,
+        captionNote,
+      };
+      setLastSummary(summary);
+      setJob({ running: false, progress: 100, phase: "Auto-Edit complete!" });
+      notify(
+        `Auto-Edit complete: ${stats.resultingClips} clips · ${stats.transitionsApplied} transitions · Color & Motion${captionCount ? ` + ${captionCount} AI captions` : ""}${captionNote}`,
+      );
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        notify(error?.message || "Auto-Edit failed");
+      }
+      setJob({ running: false, progress: 0, phase: "" });
+    } finally {
+      abortRef.current = null;
+    }
+  }, [
+    commitCaptionSegments,
+    job.running,
+    language,
+    notify,
+    setCaptionSize,
+    setCaptionStyle,
+    setCaptionStylePresetId,
+    setCaptionsEnabled,
+    setTrackVisibility,
+    setVisualSegments,
+    smartOptions,
+    sourceAudioBlob,
+    visualSegments,
+  ]);
+
+  return {
+    support, job, review, smartOptions, setSmartOptions, lastSummary,
+    checkSupport, prepareSupport, run, runSmartAutoEdit, generateImageCaption, cancel, closeReview, applyCaptions,
+  };
 }

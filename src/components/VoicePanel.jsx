@@ -174,45 +174,107 @@ function AutoEditReviewDialog({ t, autoEdit }) {
 }
 
 function AutoEditPanel({ t, hasVisual, autoEdit }) {
-  const availability = autoEdit?.support?.availability || "unknown";
-  const ready = availability === "available" || availability === "downloadable" || availability === "downloading";
-  const downloadProgress = Math.max(0, Math.min(100, Number(autoEdit?.support?.progress) || 0));
-  const isPreparingSupport = availability === "downloading" && Number.isFinite(autoEdit?.support?.progress);
-  const showDownloadDetails = isPreparingSupport || autoEdit?.support?.stalled;
-  const downloadRows = [
-    ["prompt", t("autoEditPromptModel")],
-    ...(autoEdit?.support?.promptLanguage !== autoEdit?.support?.language ? [["translation", t("autoEditTranslationModel")]] : []),
-  ].map(([id, label]) => ({ id, label, ...(autoEdit?.support?.downloads?.[id] || { progress: 0, state: "downloading", attempt: 1 }) }));
-  const getDownloadStateLabel = (download) => download.state === "complete"
-    ? t("autoEditDownloadComplete")
-    : download.state === "stalled" ? t("autoEditDownloadStalled")
-      : `${download.progress > 0 ? t("autoEditDownloadActive") : t("autoEditDownloadWaiting")}${download.attempt > 1 ? ` · ${t("autoEditDownloadAttempt").replace("{attempt}", download.attempt)}` : ""}`;
-  const supportActionLabel = availability === "downloading"
-    ? `${t("autoEditDownloadingModel")}${downloadProgress ? ` ${downloadProgress}%` : ""}`
-    : availability === "downloadable" ? t(autoEdit?.support?.stalled ? "autoEditRetryDownload" : "autoEditDownloadModel") : t("autoEditCheckSupport");
+  const smartOptions = autoEdit?.smartOptions || {
+    smartCuts: true,
+    autoTransitions: true,
+    autoAnimations: true,
+    autoColorCorrect: true,
+    autoCaptions: true,
+  };
+  const setSmartOptions = autoEdit?.setSmartOptions;
+  const toggleOpt = (key) => {
+    setSmartOptions?.((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+  const running = Boolean(autoEdit?.job?.running);
+  const summary = autoEdit?.lastSummary;
+
   return (<>
     <div className="auto-edit-panel">
-      <section className="auto-edit-intro"><Scissors size={28} weight="duotone" /><div><strong>{t("autoEditCreateTitle")}</strong><span>{t("autoEditCreateDesc")}</span></div></section>
-      <section className="auto-edit-status-card">
-        <div><span>{t("autoEditBrowserModel")}</span><strong className={`auto-edit-availability is-${availability}`}>{t(`autoEditStatus_${availability}`)}</strong></div>
-        <p>{t("autoEditPrivacyHint")}</p>
-        {availability === "available"
-          ? <div className="auto-edit-model-ready" role="status"><CheckCircle size={17} weight="fill" /><span>{t("autoEditModelReady")}</span></div>
-          : <button className="panel-secondary" type="button" disabled={autoEdit?.job?.running || availability === "checking" || isPreparingSupport} onClick={availability === "downloadable" || availability === "downloading" ? autoEdit?.prepareSupport : autoEdit?.checkSupport}>{supportActionLabel}</button>}
-        {showDownloadDetails ? <div className="auto-edit-model-downloads" aria-live="polite">
-          {downloadRows.map((download) => <div className={`auto-edit-model-download is-${download.state}`} key={download.id}>
-            <div><span>{download.label}</span><span className="auto-edit-model-download-meta"><small>{getDownloadStateLabel(download)}</small><strong>{download.progress}%</strong></span></div>
-            <progress max="100" value={download.progress} aria-label={`${download.label} ${download.progress}%`} />
-          </div>)}
-          <div className="auto-edit-download-total"><span>{t("autoEditDownloadTotal")}</span><strong>{downloadProgress}%</strong></div>
-          {autoEdit?.support?.stalled ? <p className="auto-edit-download-warning">{t("autoEditDownloadStalledHint")}</p> : null}
-        </div> : null}
+      <section className="auto-edit-intro">
+        <Scissors size={28} weight="duotone" />
+        <div>
+          <strong>One-Click Smart Auto-Edit</strong>
+          <span>Automatically splits raw video into tight pacing cuts, adds curated transitions, applies motion animations, balances color &amp; downloads Whisper captions.</span>
+        </div>
       </section>
-      <div className="auto-edit-flow"><span>1</span><p><strong>{t("autoEditStepScenes")}</strong><small>{t("autoEditStepScenesHint")}</small></p><span>2</span><p><strong>{t("autoEditStepCaptions")}</strong><small>{t("autoEditStepCaptionsHint")}</small></p><span>3</span><p><strong>{t("autoEditStepTimeline")}</strong><small>{t("autoEditStepTimelineHint")}</small></p></div>
-      {autoEdit?.job?.running ? <div className="auto-edit-progress"><div><span>{autoEdit.job.phase}</span><strong>{autoEdit.job.progress}%</strong></div><progress max="100" value={autoEdit.job.progress} /><button className="panel-secondary" type="button" onClick={autoEdit.cancel}>{t("cancel")}</button></div> : null}
-      <button className="auto-edit-generate" type="button" disabled={!hasVisual || !ready || autoEdit?.job?.running} onClick={autoEdit?.run}>
+
+      <section className="auto-edit-status-card" style={{ display: "grid", gap: 8 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span>Universal AI Pipeline</span>
+          <strong className="auto-edit-availability is-available">Ready in All Browsers</strong>
+        </div>
+        {[
+          ["smartCuts", "Smart Pacing Cuts & Dead-Air Trim"],
+          ["autoTransitions", "Auto Transitions Between Cuts"],
+          ["autoAnimations", "Dynamic Clip Animations & Ken Burns"],
+          ["autoColorCorrect", "Auto Color Correction & Cinema Grade"],
+          ["autoCaptions", "Auto-Download & Generate AI Captions"],
+        ].map(([key, label]) => (
+          <label
+            key={key}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              fontSize: 12,
+              cursor: "pointer",
+              padding: "4px 2px",
+            }}
+          >
+            <span>{label}</span>
+            <input
+              type="checkbox"
+              checked={Boolean(smartOptions[key])}
+              onChange={() => toggleOpt(key)}
+              disabled={running}
+              style={{ accentColor: "var(--ca-accent, #ff6b3d)", width: 15, height: 15 }}
+            />
+          </label>
+        ))}
+      </section>
+
+      {summary ? (
+        <div
+          className="auto-edit-model-ready"
+          role="status"
+          style={{ flexDirection: "column", alignItems: "flex-start", gap: 4, padding: "10px 12px" }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <CheckCircle size={17} weight="fill" />
+            <strong>Auto-Edit Applied!</strong>
+          </div>
+          <span style={{ fontSize: 11.5, opacity: 0.9 }}>
+            {summary.resultingClips} clips · {summary.transitionsApplied} transitions · {summary.animationsApplied} animated · {summary.colorGradedClips} color-corrected
+            {summary.captionsAdded ? ` · ${summary.captionsAdded} AI captions` : ""}
+          </span>
+        </div>
+      ) : null}
+
+      {running ? (
+        <div className="auto-edit-progress">
+          <div>
+            <span>{autoEdit.job.phase}</span>
+            <strong>{autoEdit.job.progress}%</strong>
+          </div>
+          <progress max="100" value={autoEdit.job.progress} />
+          <button className="panel-secondary" type="button" onClick={autoEdit.cancel}>
+            {t("cancel")}
+          </button>
+        </div>
+      ) : null}
+
+      <button
+        className="auto-edit-generate"
+        type="button"
+        disabled={!hasVisual || running}
+        onClick={autoEdit?.runSmartAutoEdit}
+      >
         <span className="auto-edit-generate-icon"><Sparkle size={17} weight="fill" /></span>
-        <span><strong>{hasVisual ? t("autoEditGenerate") : t("autoEditNeedsVisual")}</strong><small>{hasVisual ? t("autoEditGenerateHint") : t("autoEditNeedsVisualHint")}</small></span>
+        <span>
+          <strong>{hasVisual ? "Auto-Edit Raw Video Now" : t("autoEditNeedsVisual")}</strong>
+          <small>{hasVisual ? "Cuts + Transitions + Animations + Color + Captions" : t("autoEditNeedsVisualHint")}</small>
+        </span>
         <span className="auto-edit-generate-arrow">→</span>
       </button>
     </div>
@@ -793,8 +855,36 @@ function CaptionContextPanel({
           <strong>{t("noCaptionSegments")}</strong>
           <span>{t("captionEmptyHint", "字幕片段可拖动到字幕轨道，并在这里同步编辑。")}</span>
           <div className="caption-empty-actions">
-            <button className="caption-add-button" type="button" onClick={handleAddCaption}>
-              <Plus size={16} weight="bold" />{t("addCaption")}
+            <button
+              className="caption-add-button"
+              type="button"
+              disabled={!sourceAudioBlob && !captionAudioTarget && !isGeneratingCaptions}
+              onClick={() => {
+                if (isGeneratingCaptions) {
+                  cancelAutomaticCaptions();
+                  return;
+                }
+                const target = captionAudioTarget;
+                void generateCaptionsFromSourceAudio({
+                  grouping: captionGrouping,
+                  append: captionSegments.length > 0,
+                  ...(target && {
+                    blob: target.compatibilityAudioBlob || target.blob,
+                    start: target.start,
+                    sourceStart: target.sourceStart,
+                    duration: target.duration,
+                  }),
+                  keepCaptionPanel: true,
+                });
+              }}
+            >
+              <Sparkle size={16} weight="fill" />
+              {isGeneratingCaptions
+                ? `Generating (${Math.round(automaticCaptionProgress)}%) — Cancel`
+                : "Auto-Generate AI Captions"}
+            </button>
+            <button className="caption-empty-import" type="button" onClick={handleAddCaption}>
+              <Plus size={15} weight="bold" />{t("addCaption")}
             </button>
             <button className="caption-empty-import" type="button" onClick={() => srtInputRef.current?.click()}>
               <UploadSimple size={15} />{t("importSrt")}
