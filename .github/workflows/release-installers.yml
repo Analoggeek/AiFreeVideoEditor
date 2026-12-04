@@ -1,0 +1,65 @@
+name: Build Offline Desktop Installers (macOS Intel + Apple Silicon & Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: macOS Offline Installer (Intel x64 + Apple Silicon arm64 + Universal)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - name: Build macOS Universal, Intel x64 & Apple Silicon arm64 DMG + ZIP
+        run: npx electron-builder --mac dmg zip --x64 --arm64 --universal --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-offline-installers
+          path: |
+            dist-electron/*.dmg
+            dist-electron/*.zip
+            dist-electron/*.yml
+
+  build-windows:
+    name: Windows Offline Installer (x64 + arm64 NSIS & Portable)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - name: Build Windows x64 & arm64 NSIS + Portable EXE
+        run: npx electron-builder --win nsis portable --x64 --arm64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-offline-installers
+          path: |
+            dist-electron/*.exe
+            dist-electron/*.yml
+
+  release:
+    needs: [build-macos, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          generate_release_notes: true
