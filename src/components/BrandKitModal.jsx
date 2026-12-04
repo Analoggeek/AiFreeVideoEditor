@@ -12,6 +12,7 @@ export function BrandKitModal({
   onUpdateKit,
   onAddKit,
   onApplyToProject,
+  onInsertOverlay,
 }) {
   const logoInputRef = useRef(null);
   if (!open) return null;
@@ -226,18 +227,46 @@ export function BrandKitModal({
               </div>
             </div>
 
-            <button
-              type="button"
-              className="export-button"
-              style={{ width: "100%", justifyContent: "center", padding: "9px 12px", fontSize: 12.5, display: "inline-flex", alignItems: "center", gap: 6 }}
-              onClick={() => {
-                onApplyToProject(activeKit);
-                onClose();
-              }}
-            >
-              <Sparkle size={15} weight="fill" />
-              Apply Brand Kit to Timeline &amp; Captions
-            </button>
+            <div style={{ display: "grid", gap: 6 }}>
+              <button
+                type="button"
+                className="export-button"
+                style={{ width: "100%", justifyContent: "center", padding: "9px 12px", fontSize: 12.5, display: "inline-flex", alignItems: "center", gap: 6 }}
+                onClick={() => {
+                  onApplyToProject(activeKit);
+                  onClose();
+                }}
+              >
+                <Sparkle size={15} weight="fill" />
+                Apply Brand Kit to Captions
+              </button>
+              {onInsertOverlay ? (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                  <button
+                    type="button"
+                    className="panel-secondary"
+                    style={{ fontSize: 11, padding: "6px 8px", justifyContent: "center" }}
+                    onClick={() => {
+                      onInsertOverlay(activeKit, "lower-third");
+                      onClose();
+                    }}
+                  >
+                    + Lower-Third
+                  </button>
+                  <button
+                    type="button"
+                    className="panel-secondary"
+                    style={{ fontSize: 11, padding: "6px 8px", justifyContent: "center" }}
+                    onClick={() => {
+                      onInsertOverlay(activeKit, "hook");
+                      onClose();
+                    }}
+                  >
+                    + Hook Title Card
+                  </button>
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
