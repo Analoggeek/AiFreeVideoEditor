@@ -287,6 +287,8 @@ export function PreviewStage({
   photoParallax,
   depthAnalysis = null,
   visualLocalTime = 0,
+  activeBrandKit = null,
+  pinnedNotes = [],
   visualMaskEditable = false,
   onUpdateVisualMask,
   timelineVisualSelected = false,
@@ -1296,6 +1298,58 @@ export function PreviewStage({
                 <div key={sticker.id || `${sticker.text}-${index}`} className="sticker-overlay is-label">{sticker.text}</div>
               ) : null;
             })}
+            {activeBrandKit?.showWatermark ? (
+              <div
+                style={{
+                  position: "absolute",
+                  top: 12,
+                  left: 12,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "4px 10px",
+                  borderRadius: 999,
+                  background: "rgba(10, 12, 18, 0.72)",
+                  border: `1px solid ${activeBrandKit.accentColor || "#ff6b3d"}88`,
+                  color: activeBrandKit.primaryColor || "#ffffff",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  backdropFilter: "blur(6px)",
+                  pointerEvents: "none",
+                  zIndex: 8,
+                }}
+              >
+                {activeBrandKit.logoDataUrl ? (
+                  <img src={activeBrandKit.logoDataUrl} alt="" style={{ width: 15, height: 15, borderRadius: 4, objectFit: "cover" }} />
+                ) : (
+                  <span style={{ width: 7, height: 7, borderRadius: 999, background: activeBrandKit.accentColor || "#ff6b3d" }} />
+                )}
+                <span>{activeBrandKit.channelHandle || activeBrandKit.name}</span>
+              </div>
+            ) : null}
+            {pinnedNotes.filter((note) => Math.abs((Number(note.time) || 0) - currentTime) <= 0.8).map((note) => (
+              <div
+                key={note.id}
+                style={{
+                  position: "absolute",
+                  top: 12,
+                  right: 12,
+                  maxWidth: 220,
+                  padding: "5px 10px",
+                  borderRadius: 9,
+                  background: "rgba(14, 16, 22, 0.86)",
+                  border: "1px solid rgba(255, 107, 61, 0.65)",
+                  color: "#fff",
+                  fontSize: 11,
+                  boxShadow: "0 6px 18px rgba(0,0,0,0.45)",
+                  pointerEvents: "none",
+                  zIndex: 9,
+                }}
+              >
+                <strong style={{ color: "#ff8c66", marginRight: 5 }}>[{note.tag}]</strong>
+                <span>{note.text}</span>
+              </div>
+            ))}
           </div>
         )}
       </div>

@@ -322,6 +322,11 @@
 
       @media (max-width: 980px) {
         .deck-grid, .dl-shell { grid-template-columns: 1fr; }
+        .workflow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      }
+      @media (max-width: 560px) {
+        .workflow-steps { grid-template-columns: 1fr !important; }
+      }
         .deck-col.left, .deck-col.right { border: none; border-top: 1px solid var(--border); }
         .bento-card, .bento-card.span-6 { grid-column: span 12; }
         .nav-links { display: none; }
@@ -583,27 +588,78 @@
 
             <article class="bento-card">
               <div>
-                <h3>Auto Color Correction</h3>
-                <p>Measures frame luma, contrast spread &amp; RGB warmth to lift flat shadows and deliver a crisp cinema grade automatically.</p>
+                <h3>Channel Brand Kits</h3>
+                <p>Save your channel handle, brand colors, typography &amp; watermark logo once and apply them to every cut &amp; caption.</p>
               </div>
-              <span class="ver-pill" style="align-self: flex-start">Adaptive RGB Grading</span>
+              <span class="ver-pill" style="align-self: flex-start">1-Click Identity</span>
             </article>
 
             <article class="bento-card">
               <div>
-                <h3>⌘K Command Bar &amp; Quick-Start</h3>
-                <p>Jump between Demo Project, Media Upload, Speed Ramps, Audio Master, and 20+ commands in two keystrokes.</p>
+                <h3>Frame-Pinned Notes &amp; Taste</h3>
+                <p>Pin timestamped notes directly onto the preview frame and save pacing/color preferences for future Auto-Edits.</p>
               </div>
-              <span class="ver-pill" style="align-self: flex-start">3 Unified Themes</span>
+              <span class="ver-pill" style="align-self: flex-start">Director&apos;s Taste</span>
             </article>
 
             <article class="bento-card">
               <div>
-                <h3>Atomic Cross-Platform Vault</h3>
-                <p>Saves timelines, media &amp; captions safely in your browser IndexedDB or local Electron Documents folder offline.</p>
+                <h3>Premiere &amp; Resolve XML Export</h3>
+                <p>Export editable 4K/HD video directly, or download standard FCP7 <code>.xml</code> timelines for Premiere Pro &amp; DaVinci Resolve.</p>
               </div>
-              <span class="ver-pill" style="align-self: flex-start">Zero Telemetry</span>
+              <span class="ver-pill" style="align-self: flex-start">NLE Interop</span>
             </article>
+          </div>
+
+          <div style="margin-top: 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;" class="workflow-steps">
+            <div class="bento-card" style="padding: 16px;">
+              <span class="ver-pill" style="align-self: flex-start; margin-bottom: 6px;">1 · Set Taste</span>
+              <h3 style="font-size: 15px; margin: 0 0 4px;">Brand Kit &amp; Pacing</h3>
+              <p style="font-size: 12.5px; margin: 0;">Pick Tight, Balanced, or Cinematic pacing, color mood &amp; channel typography.</p>
+            </div>
+            <div class="bento-card" style="padding: 16px;">
+              <span class="ver-pill" style="align-self: flex-start; margin-bottom: 6px;">2 · Drop Media</span>
+              <h3 style="font-size: 15px; margin: 0 0 4px;">Raw Camera &amp; Screen</h3>
+              <p style="font-size: 12.5px; margin: 0;">Drop raw footage of any length — everything stays local on your device.</p>
+            </div>
+            <div class="bento-card" style="padding: 16px;">
+              <span class="ver-pill" style="align-self: flex-start; margin-bottom: 6px;">3 · Click Edit</span>
+              <h3 style="font-size: 15px; margin: 0 0 4px;">Zero-Prompt Auto-Edit</h3>
+              <p style="font-size: 12.5px; margin: 0;">Trims dead air (&gt;0.7s), cuts on pauses, grades color &amp; adds Whisper captions.</p>
+            </div>
+            <div class="bento-card" style="padding: 16px;">
+              <span class="ver-pill" style="align-self: flex-start; margin-bottom: 6px;">4 · Pin &amp; Export</span>
+              <h3 style="font-size: 15px; margin: 0 0 4px;">Review &amp; Finish</h3>
+              <p style="font-size: 12.5px; margin: 0;">Pin frame notes for future cuts, export MP4/WebM, or open XML in Premiere/Resolve.</p>
+            </div>
+          </div>
+
+          <div style="margin-top: 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.025); padding: 18px;" aria-label="Before and After Auto-Edit comparison">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+              <div>
+                <strong style="font-size: 14px;">Interactive Compare: Raw Camera vs CutAura 1-Click Auto-Edit</strong>
+                <div style="font-size: 12px; color: var(--muted);">Drag the slider to compare unedited raw footage against trimmed pacing, cinema color &amp; Hormozi captions.</div>
+              </div>
+              <span class="ver-pill" id="ca-compare-pct">50% Split</span>
+            </div>
+            <div id="ca-compare-box" style="position: relative; height: 220px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #0f1116; user-select: none;">
+              <div style="position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(135deg, #27272a, #18181b); filter: contrast(0.82) saturate(0.72) brightness(0.84);">
+                <div style="text-align: center; padding: 16px;">
+                  <span style="display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.1); font-size: 11px; font-family: var(--mono); margin-bottom: 10px;">RAW FOOTAGE · UNCUT · SILENT PAUSES</span>
+                  <div style="font-size: 18px; font-weight: 600; color: #a1a1aa;">00:00 — 02:14 · Flat Exposure · 28s Dead Air</div>
+                </div>
+              </div>
+              <div id="ca-compare-after" style="position: absolute; inset: 0; clip-path: inset(0 0 0 50%); display: grid; place-items: center; background: radial-gradient(circle at 25% 25%, rgba(255,107,61,0.34), transparent 55%), linear-gradient(135deg, #1b1512, #090b10);">
+                <div style="text-align: center; padding: 16px;">
+                  <span style="display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(255,107,61,0.22); border: 1px solid rgba(255,107,61,0.5); color: #ffb199; font-size: 11px; font-family: var(--mono); margin-bottom: 10px;">CUTAURA AUTO-EDIT · 9 CUTS · CINEMA LUT</span>
+                  <div style="font-size: 23px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; color: #fff; text-shadow: 0 3px 14px rgba(0,0,0,0.9);">
+                    ZERO DEAD AIR <span style="color: #19f0ff;">STUDIO CUT</span>
+                  </div>
+                </div>
+              </div>
+              <div id="ca-compare-divider" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #ff6b3d; box-shadow: 0 0 12px rgba(255,107,61,0.8); pointer-events: none;"></div>
+              <input id="ca-compare-range" type="range" min="5" max="95" value="50" aria-label="Before and after comparison slider" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0;" />
+            </div>
           </div>
         </div>
       </section>
@@ -896,6 +952,19 @@
             } catch {}
           });
         });
+
+        const compareRange = document.getElementById("ca-compare-range");
+        const compareAfter = document.getElementById("ca-compare-after");
+        const compareDivider = document.getElementById("ca-compare-divider");
+        const comparePct = document.getElementById("ca-compare-pct");
+        if (compareRange && compareAfter && compareDivider) {
+          compareRange.addEventListener("input", () => {
+            const val = Number(compareRange.value) || 50;
+            compareAfter.style.clipPath = `inset(0 0 0 ${val}%)`;
+            compareDivider.style.left = `${val}%`;
+            if (comparePct) comparePct.textContent = `${val}% Split`;
+          });
+        }
       })();
     </script>
   </body>

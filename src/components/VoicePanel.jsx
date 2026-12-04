@@ -173,42 +173,114 @@ function AutoEditReviewDialog({ t, autoEdit }) {
   );
 }
 
-function AutoEditPanel({ t, hasVisual, autoEdit }) {
+function AutoEditPanel({ t, hasVisual, autoEdit, currentTime = 0, seekTo }) {
+  const [noteText, setNoteText] = useState("");
+  const [noteTag, setNoteTag] = useState("Pacing");
+  const [noteApplyFuture, setNoteApplyFuture] = useState(true);
+
   const smartOptions = autoEdit?.smartOptions || {
+    deadAirTrim: true,
     smartCuts: true,
     autoTransitions: true,
     autoAnimations: true,
     autoColorCorrect: true,
     autoCaptions: true,
+    applyBrandKit: true,
   };
   const setSmartOptions = autoEdit?.setSmartOptions;
   const toggleOpt = (key) => {
     setSmartOptions?.((prev) => ({ ...prev, [key]: !prev[key] }));
   };
+  const taste = autoEdit?.tasteProfile || { pacingPreset: "balanced", colorMood: "auto-cinema", transitionMood: "dynamic", rules: [] };
+  const updateTaste = autoEdit?.updateTasteProfile;
+  const activeKit = autoEdit?.activeBrandKit;
+  const pinnedNotes = autoEdit?.pinnedNotes || [];
   const running = Boolean(autoEdit?.job?.running);
   const summary = autoEdit?.lastSummary;
+
+  const submitPinNote = (event) => {
+    event.preventDefault();
+    if (!noteText.trim()) return;
+    autoEdit?.pinNote?.({
+      time: currentTime,
+      text: noteText,
+      tag: noteTag,
+      applyToFuture: noteApplyFuture,
+    });
+    setNoteText("");
+  };
 
   return (<>
     <div className="auto-edit-panel">
       <section className="auto-edit-intro">
         <Scissors size={28} weight="duotone" />
         <div>
-          <strong>One-Click Smart Auto-Edit</strong>
-          <span>Automatically splits raw video into tight pacing cuts, adds curated transitions, applies motion animations, balances color &amp; downloads Whisper captions.</span>
+          <strong>Zero-Prompt Smart Auto-Edit</strong>
+          <span>Drop raw footage &amp; click edit — removes dead air, cuts to your pacing taste, applies transitions, motion, cinema color, Brand Kit &amp; Whisper captions.</span>
         </div>
       </section>
 
-      <section className="auto-edit-status-card" style={{ display: "grid", gap: 8 }}>
+      <section className="auto-edit-status-card" style={{ display: "grid", gap: 9 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span>Universal AI Pipeline</span>
-          <strong className="auto-edit-availability is-available">Ready in All Browsers</strong>
+          <span style={{ fontWeight: 700, fontSize: 12 }}>Director&apos;s Taste &amp; Pacing</span>
+          <strong className="auto-edit-availability is-available">Local AI · Free</strong>
         </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 5 }}>
+          {[
+            ["tight", "Tight · 2.1s"],
+            ["balanced", "Balanced · 3.4s"],
+            ["cinematic", "Calm · 5.2s"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              disabled={running}
+              className={taste.pacingPreset === id ? "panel-secondary is-active" : "panel-secondary"}
+              style={{
+                padding: "6px 4px",
+                fontSize: 11,
+                fontWeight: taste.pacingPreset === id ? 700 : 500,
+                borderColor: taste.pacingPreset === id ? "var(--ca-accent, #ff6b3d)" : undefined,
+                background: taste.pacingPreset === id ? "rgba(255, 107, 61, 0.16)" : undefined,
+              }}
+              onClick={() => updateTaste?.({ pacingPreset: id })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 11.5 }}>
+          <span>Color Mood</span>
+          <select
+            value={taste.colorMood || "auto-cinema"}
+            disabled={running}
+            onChange={(e) => updateTaste?.({ colorMood: e.target.value })}
+            style={{
+              padding: "4px 8px",
+              borderRadius: 7,
+              fontSize: 11.5,
+              border: "1px solid var(--ca-border)",
+              background: "var(--ca-surface-solid)",
+              color: "var(--ca-text)",
+            }}
+          >
+            <option value="auto-cinema">Auto Cinema Grade</option>
+            <option value="warm-indian">Warm Golden / Desi</option>
+            <option value="crisp-studio">Crisp Studio Clean</option>
+            <option value="none">Keep Original Color</option>
+          </select>
+        </label>
+
         {[
-          ["smartCuts", "Smart Pacing Cuts & Dead-Air Trim"],
+          ["deadAirTrim", "Trim Dead Air & Silent Pauses (>0.7s)"],
+          ["smartCuts", "Beat & Pacing Cuts"],
           ["autoTransitions", "Auto Transitions Between Cuts"],
-          ["autoAnimations", "Dynamic Clip Animations & Ken Burns"],
-          ["autoColorCorrect", "Auto Color Correction & Cinema Grade"],
+          ["autoAnimations", "Dynamic Clip Motion & Ken Burns"],
+          ["autoColorCorrect", "Auto Color Correction"],
           ["autoCaptions", "Auto-Download & Generate AI Captions"],
+          ["applyBrandKit", `Apply Brand Kit (${activeKit?.name || "Default"})`],
         ].map(([key, label]) => (
           <label
             key={key}
@@ -217,9 +289,9 @@ function AutoEditPanel({ t, hasVisual, autoEdit }) {
               alignItems: "center",
               justifyContent: "space-between",
               gap: 10,
-              fontSize: 12,
+              fontSize: 11.5,
               cursor: "pointer",
-              padding: "4px 2px",
+              padding: "2px",
             }}
           >
             <span>{label}</span>
@@ -232,6 +304,23 @@ function AutoEditPanel({ t, hasVisual, autoEdit }) {
             />
           </label>
         ))}
+
+        {activeKit ? (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingTop: 4, borderTop: "1px solid var(--ca-border)" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 999, background: activeKit.accentColor || "#ff6b3d" }} />
+              <strong>{activeKit.name}</strong>
+            </span>
+            <button
+              type="button"
+              className="panel-secondary"
+              style={{ padding: "4px 9px", fontSize: 11 }}
+              onClick={() => window.dispatchEvent(new CustomEvent("cutaura-open-brand-kit"))}
+            >
+              Edit Brand Kit
+            </button>
+          </div>
+        ) : null}
       </section>
 
       {summary ? (
@@ -245,7 +334,8 @@ function AutoEditPanel({ t, hasVisual, autoEdit }) {
             <strong>Auto-Edit Applied!</strong>
           </div>
           <span style={{ fontSize: 11.5, opacity: 0.9 }}>
-            {summary.resultingClips} clips · {summary.transitionsApplied} transitions · {summary.animationsApplied} animated · {summary.colorGradedClips} color-corrected
+            {summary.deadAirTrimmedSeconds > 0 ? `Trimmed ${summary.deadAirTrimmedSeconds}s dead air · ` : ""}
+            {summary.resultingClips} clips · {summary.transitionsApplied} transitions · {summary.animationsApplied} animated · {summary.colorGradedClips} color-graded
             {summary.captionsAdded ? ` · ${summary.captionsAdded} AI captions` : ""}
           </span>
         </div>
@@ -273,10 +363,90 @@ function AutoEditPanel({ t, hasVisual, autoEdit }) {
         <span className="auto-edit-generate-icon"><Sparkle size={17} weight="fill" /></span>
         <span>
           <strong>{hasVisual ? "Auto-Edit Raw Video Now" : t("autoEditNeedsVisual")}</strong>
-          <small>{hasVisual ? "Cuts + Transitions + Animations + Color + Captions" : t("autoEditNeedsVisualHint")}</small>
+          <small>{hasVisual ? "Dead-Air Trim + Cuts + Motion + Color + Captions" : t("autoEditNeedsVisualHint")}</small>
         </span>
         <span className="auto-edit-generate-arrow">→</span>
       </button>
+
+      <section className="auto-edit-status-card" style={{ display: "grid", gap: 8 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <strong style={{ fontSize: 12 }}>Pin Review Notes @ {formatTime(currentTime)}</strong>
+          <span style={{ fontSize: 11, opacity: 0.7 }}>{pinnedNotes.length} pinned</span>
+        </div>
+        <form onSubmit={submitPinNote} style={{ display: "grid", gap: 6 }}>
+          <div style={{ display: "flex", gap: 6 }}>
+            <select
+              value={noteTag}
+              onChange={(e) => setNoteTag(e.target.value)}
+              style={{ padding: "5px 6px", borderRadius: 7, fontSize: 11, border: "1px solid var(--ca-border)", background: "var(--ca-surface-solid)", color: "var(--ca-text)" }}
+            >
+              <option value="Pacing">Pacing</option>
+              <option value="Cut">Cut</option>
+              <option value="Caption">Caption</option>
+              <option value="Color">Color</option>
+            </select>
+            <input
+              type="text"
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+              placeholder="e.g. Tighten pause here, punch zoom..."
+              style={{ flex: 1, minWidth: 0, padding: "5px 8px", borderRadius: 7, fontSize: 11.5, border: "1px solid var(--ca-border)", background: "var(--ca-surface-solid)", color: "var(--ca-text)" }}
+            />
+            <button type="submit" className="panel-secondary" style={{ padding: "5px 10px", fontSize: 11.5, fontWeight: 700 }}>
+              Pin
+            </button>
+          </div>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, opacity: 0.85, cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={noteApplyFuture}
+              onChange={(e) => setNoteApplyFuture(e.target.checked)}
+              style={{ accentColor: "#ff6b3d" }}
+            />
+            <span>Remember as future Auto-Edit taste rule</span>
+          </label>
+        </form>
+
+        {pinnedNotes.length ? (
+          <div style={{ display: "grid", gap: 5, maxHeight: 140, overflowY: "auto" }}>
+            {pinnedNotes.map((note, idx) => (
+              <div
+                key={note.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 6,
+                  padding: "5px 8px",
+                  borderRadius: 7,
+                  border: "1px solid var(--ca-border)",
+                  background: "rgba(255,255,255,0.03)",
+                  fontSize: 11,
+                }}
+              >
+                <button
+                  type="button"
+                  style={{ display: "flex", alignItems: "center", gap: 6, background: "transparent", border: "none", color: "inherit", textAlign: "left", cursor: "pointer", padding: 0, flex: 1, minWidth: 0 }}
+                  onClick={() => seekTo?.(note.time)}
+                >
+                  <span style={{ padding: "1px 5px", borderRadius: 999, background: "rgba(255,107,61,0.2)", color: "#ff8c66", fontWeight: 700 }}>
+                    #{idx + 1} · {formatTime(note.time)}
+                  </span>
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{note.text}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Remove note"
+                  onClick={() => autoEdit?.removePinnedNote?.(note.id)}
+                  style={{ background: "transparent", border: "none", color: "inherit", opacity: 0.65, cursor: "pointer", padding: 2 }}
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </section>
     </div>
     <AutoEditReviewDialog t={t} autoEdit={autoEdit} />
   </>);
@@ -1928,7 +2098,7 @@ export function VoicePanel({
           onCancel={photoParallaxDepth?.cancel}
           onChange={updateSelectedPhotoParallax}
         /> : null}
-        {isSmartAutoContext ? <AutoEditPanel t={t} hasVisual={hasVisual} language={uiLanguage} autoEdit={autoEdit} /> : null}
+        {isSmartAutoContext ? <AutoEditPanel t={t} hasVisual={hasVisual} language={uiLanguage} autoEdit={autoEdit} currentTime={currentTime} seekTo={seekTo} /> : null}
         {isSmartFrameContext ? <SmartFramePanel t={t} smartFrame={smartFrame} /> : null}
         {isAiMusicContext ? <AiMusicGenerator language={uiLanguage} music={aiMusic} embedded /> : null}
         {isSilenceRemovalContext ? <SilenceRemovalPanel t={t} tool={silenceRemoval} /> : null}

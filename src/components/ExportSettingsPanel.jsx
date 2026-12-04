@@ -43,6 +43,7 @@ export function ExportSettingsPanel({
   exportSettings,
   setExportSettings,
   handleExportVideo,
+  onExportNleXml,
   onClose,
 }) {
   const isAudio = exportSettings.mediaType === "audio";
@@ -179,7 +180,7 @@ export function ExportSettingsPanel({
             : "exportPipelineAutoHint")}
         </div>
       </div>
-      <div className="export-settings-footer">
+      <div className="export-settings-footer" style={{ display: "grid", gap: 6 }}>
         <button
           className="export-confirm-button"
           type="button"
@@ -196,6 +197,20 @@ export function ExportSettingsPanel({
             ? t(estimate.duration > 0 ? "audioExportStart" : "audioExportNoContent")
             : imageSrc ? t("startExport") : t("addVisualBeforeExport")}
         </button>
+        {onExportNleXml && !isAudio ? (
+          <button
+            type="button"
+            className="panel-secondary"
+            disabled={!imageSrc}
+            onClick={() => {
+              onClose();
+              onExportNleXml();
+            }}
+            style={{ width: "100%", justifyContent: "center", fontSize: 12, padding: "7px 10px" }}
+          >
+            Export Premiere Pro / DaVinci Resolve (.xml)
+          </button>
+        ) : null}
       </div>
     </>
   );
