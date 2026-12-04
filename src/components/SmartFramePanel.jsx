@@ -11,9 +11,9 @@ import {
 import { RATIO_OPTIONS } from "../config/editor.js";
 
 const MOTIONS = [
-  ["locked", "稳镜", "尽量不移动"],
-  ["smooth", "平滑", "自然跟随主体"],
-  ["responsive", "灵敏", "快速响应运动"],
+  ["locked", "Locked", "Keep camera steady"],
+  ["smooth", "Smooth", "Follow subject naturally"],
+  ["responsive", "Responsive", "Fast motion tracking"],
 ];
 
 export function SmartFramePanel({ t, smartFrame }) {
@@ -27,25 +27,25 @@ export function SmartFramePanel({ t, smartFrame }) {
       <section className="smart-frame-intro">
         <span className="smart-frame-intro-icon"><Crop size={22} weight="duotone" /></span>
         <div>
-          <strong>{t("smartFrameCurrentClip", "当前片段智能改画幅")}</strong>
-          <p>{t("smartFrameCurrentClipHint", "稀疏检测主体，使用光流跟踪运动，并生成平滑的裁切路径。")}</p>
-          <small className="smart-frame-acceleration">{t("smartFrameGpuPreferred", "WebGPU 检测优先 · 自动兼容 WASM")}</small>
+          <strong>{t("smartFrameCurrentClip", "Smart Reframe Current Clip")}</strong>
+          <p>{t("smartFrameCurrentClipHint", "Detects main subjects, tracks motion with optical flow, and generates a smooth crop path.")}</p>
+          <small className="smart-frame-acceleration">{t("smartFrameGpuPreferred", "WebGPU Preferred · Automatic WASM Fallback")}</small>
         </div>
       </section>
 
       {!canAnalyze ? (
         <div className="smart-frame-empty">
           <Scan size={26} weight="duotone" />
-          <strong>{t("smartFrameSelectClip", "先选择一个图片或视频片段")}</strong>
-          <span>{t("smartFrameSelectClipHint", "Smart Frame 只会修改当前选中的 Visuals 片段。")}</span>
+          <strong>{t("smartFrameSelectClip", "Select an image or video clip first")}</strong>
+          <span>{t("smartFrameSelectClipHint", "Smart Frame updates only the currently selected visual clip.")}</span>
         </div>
       ) : (
         <>
           <div className="smart-frame-section-heading">
-            <strong>{t("smartFrameTargetRatio", "目标画幅")}</strong>
-            <span>{t("smartFrameCurrentClip", "当前片段")}</span>
+            <strong>{t("smartFrameTargetRatio", "Target Ratio")}</strong>
+            <span>{t("smartFrameCurrentClip", "Current clip")}</span>
           </div>
-          <div className="smart-frame-ratios" role="radiogroup" aria-label={t("smartFrameTargetRatio", "目标画幅")}>
+          <div className="smart-frame-ratios" role="radiogroup" aria-label={t("smartFrameTargetRatio", "Target Ratio")}>
             {RATIO_OPTIONS.map((option) => (
               <button
                 className={smartFrame.targetRatioId === option.id ? "is-active" : ""}
@@ -63,8 +63,8 @@ export function SmartFramePanel({ t, smartFrame }) {
           </div>
 
           <div className="smart-frame-section-heading">
-            <strong>{t("smartFrameMotion", "镜头跟随")}</strong>
-            <span>{t("smartFrameMotionHint", "只重新求解路径，不重复下载模型")}</span>
+            <strong>{t("smartFrameMotion", "Camera Follow")}</strong>
+            <span>{t("smartFrameMotionHint", "Re-solves path instantly without re-downloading models")}</span>
           </div>
           <div className="smart-frame-motion-options">
             {MOTIONS.map(([id, label, hint]) => (

@@ -80,6 +80,16 @@ export function OfflineModelsModal({ open, onClose }) {
             </div>
           ))}
         </div>
+
+        <div style={{ display: "grid", gap: 6, marginTop: 4, padding: "10px 12px", borderRadius: 10, border: "1px solid var(--ca-border)", background: "rgba(255,255,255,0.03)", fontSize: 12, lineHeight: 1.45 }}>
+          <strong>Browser vs Desktop Installer (Windows + macOS Intel x64 / Apple Silicon)</strong>
+          <span style={{ opacity: 0.88 }}>
+            <b>Browser:</b> Auto-Edit (cuts, transitions, motion, color), AiFreeCaption styles &amp; fonts, Whisper AI captions, Voiceover, and MP4/WebM export run locally in Chrome/Edge/Safari/Firefox (first Whisper/AI model downloads once &amp; caches in browser storage).
+          </span>
+          <span style={{ opacity: 0.88 }}>
+            <b>Desktop Installer:</b> Zero internet needed after install, unlimited local project files, native macOS Intel x64 &amp; arm64 / Windows x64 Electron sandbox, and pre-bundled ONNX/WASM runtimes.
+          </span>
+        </div>
       </div>
     </div>
   );
