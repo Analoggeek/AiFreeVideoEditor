@@ -1,9 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createAutoEditTranslator, createFrameCaptionSession, extractAutoEditFrames, generateFrameCaptions, generateImageVoiceoverText, probeBuiltInAI } from "../lib/autoEdit.js";
 import { runUniversalAutoEdit } from "../lib/smartAutoEdit.js";
 import { transcribeAudioToCaptionSegments } from "../lib/asr.js";
 import { getCaptionStylePreset, applyCaptionPresetToStyle } from "../lib/captionStyles.js";
 import { getVisualSegmentsTotal, makeId } from "../lib/timeline.js";
+import {
+  BUILTIN_BRAND_KITS,
+  loadActiveBrandKitId,
+  loadBrandKits,
+  loadTasteProfile,
+  saveActiveBrandKitId,
+  saveBrandKits,
+  saveTasteProfile,
+} from "../lib/directorTaste.js";
 
 export function useAutoEdit({
   language, visualSegments, setVisualSegments, setImageDuration, setImageClipCount,
@@ -15,14 +24,106 @@ export function useAutoEdit({
   const [support, setSupport] = useState({ availability: "unknown", reason: "", language: "en" });
   const [job, setJob] = useState({ running: false, progress: 0, phase: "" });
   const [review, setReview] = useState({ open: false, candidates: [], captions: [], segments: [], error: "" });
+  const [tasteProfile, setTasteProfile] = useState(() => loadTasteProfile());
+  const [brandKits, setBrandKits] = useState(() => loadBrandKits());
+  const [activeBrandKitId, setActiveBrandKitId] = useState(() => loadActiveBrandKitId());
+  const [pinnedNotes, setPinnedNotes] = useState([]);
   const [smartOptions, setSmartOptions] = useState({
+    deadAirTrim: loadTasteProfile().deadAirTrim ?? true,
     smartCuts: true,
     autoTransitions: true,
     autoAnimations: true,
     autoColorCorrect: true,
     autoCaptions: true,
+    applyBrandKit: true,
   });
   const [lastSummary, setLastSummary] = useState(null);
+
+  const activeBrandKit = useMemo(
+    () => brandKits.find((k) => k.id === activeBrandKitId) || brandKits[0] || BUILTIN_BRAND_KITS[0],
+    [activeBrandKitId, brandKits],
+  );
+
+  const updateTasteProfile = useCallback((patch) => {
+    setTasteProfile((prev) => {
+      const next = { ...prev, ...patch };
+      saveTasteProfile(next);
+      return next;
+    });
+  }, []);
+
+  const selectBrandKit = useCallback((kitId) => {
+    setActiveBrandKitId(kitId);
+    saveActiveBrandKitId(kitId);
+  }, []);
+
+  const updateBrandKit = useCallback((kitId, patch) => {
+    setBrandKits((prev) => {
+      const next = prev.map((k) => (k.id === kitId ? { ...k, ...patch } : k));
+      saveBrandKits(next);
+      return next;
+    });
+  }, []);
+
+  const addBrandKit = useCallback(() => {
+    const newKit = {
+      ...BUILTIN_BRAND_KITS[0],
+      id: `kit-${Date.now().toString(36)}`,
+      name: `Channel Kit ${brandKits.length + 1}`,
+      channelHandle: "@MyChannel",
+    };
+    setBrandKits((prev) => {
+      const next = [...prev, newKit];
+      saveBrandKits(next);
+      return next;
+    });
+    setActiveBrandKitId(newKit.id);
+    saveActiveBrandKitId(newKit.id);
+  }, [brandKits.length]);
+
+  const applyBrandKitToProject = useCallback((kit = activeBrandKit) => {
+    if (!kit) return;
+    const basePreset = getCaptionStylePreset(kit.captionPresetId || "hormozi") || getCaptionStylePreset("hormozi");
+    if (basePreset && setCaptionStyle && setCaptionStylePresetId) {
+      setCaptionStyle((prev) => ({
+        ...applyCaptionPresetToStyle(prev, basePreset),
+        fontId: kit.fontId || basePreset.style.fontId,
+        textColor: kit.primaryColor || basePreset.style.textColor,
+        highlightColor: kit.highlightColor || basePreset.style.highlightColor,
+        borderColor: kit.accentColor || basePreset.style.borderColor,
+      }));
+      setCaptionStylePresetId(basePreset.id);
+      setCaptionSize?.(basePreset.captionSize);
+      setCaptionsEnabled?.(true);
+    }
+    notify?.(`Applied Brand Kit "${kit.name}" to project captions & channel identity`);
+  }, [activeBrandKit, notify, setCaptionSize, setCaptionStyle, setCaptionStylePresetId, setCaptionsEnabled]);
+
+  const pinNote = useCallback(({ time = 0, text = "", tag = "Pacing", x = 50, y = 24, applyToFuture = false }) => {
+    const trimmed = String(text || "").trim();
+    if (!trimmed) return;
+    const note = {
+      id: makeId("note"),
+      time: Math.max(0, Number(time) || 0),
+      x,
+      y,
+      tag,
+      text: trimmed,
+      applyToFuture: Boolean(applyToFuture),
+      createdAt: Date.now(),
+    };
+    setPinnedNotes((prev) => [...prev, note].sort((a, b) => a.time - b.time));
+    if (applyToFuture) {
+      updateTasteProfile({
+        rules: [...(tasteProfile.rules || []).slice(-7), `${tag}: ${trimmed}`],
+      });
+    }
+    notify?.(`Pinned ${tag} note at ${note.time.toFixed(1)}s${applyToFuture ? " & saved to future edits" : ""}`);
+  }, [notify, tasteProfile.rules, updateTasteProfile]);
+
+  const removePinnedNote = useCallback((id) => {
+    setPinnedNotes((prev) => prev.filter((n) => n.id !== id));
+  }, []);
   const abortRef = useRef(null);
   const supportDownloadAttemptRef = useRef(0);
   const candidateUrlsRef = useRef([]);
@@ -249,6 +350,7 @@ export function useAutoEdit({
         visualSegments,
         sourceAudioBlob: effectiveAudioBlob,
         options: smartOptions,
+        tasteProfile,
         onProgress: ({ progress, phase }) => setJob({ running: true, progress, phase }),
       });
 
@@ -262,6 +364,21 @@ export function useAutoEdit({
       if (editedSegments[0]?.id) {
         setSelectedVisualSegmentId?.(editedSegments[0].id);
         setSelectedTrack?.("image");
+      }
+
+      if (smartOptions.applyBrandKit && activeBrandKit) {
+        const kitPreset = getCaptionStylePreset(activeBrandKit.captionPresetId || "hormozi");
+        if (kitPreset && setCaptionStyle && setCaptionStylePresetId) {
+          setCaptionStyle((prev) => ({
+            ...applyCaptionPresetToStyle(prev, kitPreset),
+            fontId: activeBrandKit.fontId || kitPreset.style.fontId,
+            textColor: activeBrandKit.primaryColor || kitPreset.style.textColor,
+            highlightColor: activeBrandKit.highlightColor || kitPreset.style.highlightColor,
+            borderColor: activeBrandKit.accentColor || kitPreset.style.borderColor,
+          }));
+          setCaptionStylePresetId(kitPreset.id);
+          setCaptionSize?.(kitPreset.captionSize);
+        }
       }
 
       let captionCount = 0;
@@ -282,9 +399,19 @@ export function useAutoEdit({
           if (asrResult?.segments?.length) {
             captionCount = asrResult.segments.length;
             const hasDevanagari = /[\u0900-\u097F]/.test(asrResult.text || "");
-            const chosenPreset = getCaptionStylePreset(hasDevanagari ? "devanagari-bold" : "hormozi");
+            const chosenPreset = getCaptionStylePreset(
+              hasDevanagari ? "devanagari-bold" : (smartOptions.applyBrandKit ? (activeBrandKit?.captionPresetId || "hormozi") : "hormozi"),
+            );
             if (chosenPreset && setCaptionStyle && setCaptionStylePresetId) {
-              setCaptionStyle((prev) => applyCaptionPresetToStyle(prev, chosenPreset));
+              setCaptionStyle((prev) => ({
+                ...applyCaptionPresetToStyle(prev, chosenPreset),
+                ...(smartOptions.applyBrandKit && activeBrandKit && !hasDevanagari ? {
+                  fontId: activeBrandKit.fontId || chosenPreset.style.fontId,
+                  textColor: activeBrandKit.primaryColor || chosenPreset.style.textColor,
+                  highlightColor: activeBrandKit.highlightColor || chosenPreset.style.highlightColor,
+                  borderColor: activeBrandKit.accentColor || chosenPreset.style.borderColor,
+                } : {}),
+              }));
               setCaptionStylePresetId(chosenPreset.id);
               setCaptionSize?.(chosenPreset.captionSize);
             }
@@ -306,8 +433,9 @@ export function useAutoEdit({
       };
       setLastSummary(summary);
       setJob({ running: false, progress: 100, phase: "Auto-Edit complete!" });
+      const deadAirText = stats.deadAirTrimmedSeconds > 0 ? `Trimmed ${stats.deadAirTrimmedSeconds}s dead air · ` : "";
       notify(
-        `Auto-Edit complete: ${stats.resultingClips} clips · ${stats.transitionsApplied} transitions · Color & Motion${captionCount ? ` + ${captionCount} AI captions` : ""}${captionNote}`,
+        `Auto-Edit complete: ${deadAirText}${stats.resultingClips} clips · ${stats.transitionsApplied} transitions · Color & Motion${captionCount ? ` + ${captionCount} AI captions` : ""}${captionNote}`,
       );
     } catch (error) {
       if (error?.name !== "AbortError") {
@@ -318,6 +446,7 @@ export function useAutoEdit({
       abortRef.current = null;
     }
   }, [
+    activeBrandKit,
     commitCaptionSegments,
     job.running,
     language,
@@ -334,11 +463,15 @@ export function useAutoEdit({
     setVisualSegments,
     smartOptions,
     sourceAudioBlob,
+    tasteProfile,
     visualSegments,
   ]);
 
   return {
     support, job, review, smartOptions, setSmartOptions, lastSummary,
+    tasteProfile, updateTasteProfile,
+    brandKits, activeBrandKit, activeBrandKitId, selectBrandKit, updateBrandKit, addBrandKit, applyBrandKitToProject,
+    pinnedNotes, pinNote, removePinnedNote,
     checkSupport, prepareSupport, run, runSmartAutoEdit, generateImageCaption, cancel, closeReview, applyCaptions,
   };
 }

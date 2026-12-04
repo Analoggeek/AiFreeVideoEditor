@@ -36,6 +36,8 @@ import { AudioMasterModal } from "./components/AudioMasterModal.jsx";
 import { SwayMotionModal } from "./components/SwayMotionModal.jsx";
 import { ShortcutsModal } from "./components/ShortcutsModal.jsx";
 import { OfflineModelsModal } from "./components/OfflineModelsModal.jsx";
+import { BrandKitModal } from "./components/BrandKitModal.jsx";
+import { downloadFcp7Xml } from "./lib/nleExport.js";
 import { SAMPLE_IMAGE } from "./config/editor.js";
 import {
   canShowFirstVisualGuide,
@@ -145,6 +147,12 @@ export function App({ hostSession = null }) {
   const [showSwayMotion, setShowSwayMotion] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showOfflineModal, setShowOfflineModal] = useState(false);
+  const [showBrandKitModal, setShowBrandKitModal] = useState(false);
+  useEffect(() => {
+    const handler = () => setShowBrandKitModal(true);
+    window.addEventListener("cutaura-open-brand-kit", handler);
+    return () => window.removeEventListener("cutaura-open-brand-kit", handler);
+  }, []);
   useEffect(() => {
     document.documentElement.setAttribute("data-studio-theme", studioTheme);
     try {
@@ -2008,6 +2016,20 @@ export function App({ hostSession = null }) {
     { id: "undo", label: "Undo Last Action", category: "History", shortcut: "⌘/Ctrl+Z", run: undo },
     { id: "redo", label: "Redo Action", category: "History", shortcut: "⌘/Ctrl+Shift+Z", run: redo },
     { id: "autoduck", label: "Open Pro Audio Master & 1-Click Auto-Ducking", category: "Audio", run: () => setShowAudioMaster(true) },
+    { id: "brandkit", label: "Open Channel Brand Kit (Colors, Fonts & Watermark)", category: "Design", run: () => setShowBrandKitModal(true) },
+    { id: "nlexml", label: "Export Premiere Pro / DaVinci Resolve (.xml)", category: "Export", run: () => {
+      downloadFcp7Xml({
+        projectName: exportSettings.fileName || "CutAura-Studio-Edit",
+        width: ratio?.width || 1280,
+        height: ratio?.height || 720,
+        fps: 30,
+        visualSegments,
+        audioSegments,
+        musicSegments,
+        captionSegments,
+      });
+      notify("Exported Premiere Pro & DaVinci Resolve (.xml) timeline!");
+    } },
     { id: "sway", label: "Apply Sway Motion Camera Presets", category: "Motion", run: () => setShowSwayMotion(true) },
     { id: "speedcurve", label: "Open Non-Linear Speed Ramp Curve", category: "Motion", run: () => {
       const seg = selectedTrack === "overlay" ? selectedVisualOverlay : selectedVisualSegment;
@@ -2133,6 +2155,20 @@ export function App({ hostSession = null }) {
         onOpenSwayMotion={() => setShowSwayMotion(true)}
         onOpenShortcuts={() => setShowShortcuts(true)}
         onOpenOfflineStatus={() => setShowOfflineModal(true)}
+        onOpenBrandKit={() => setShowBrandKitModal(true)}
+        onExportNleXml={() => {
+          downloadFcp7Xml({
+            projectName: exportSettings.fileName || "CutAura-Studio-Edit",
+            width: ratio?.width || 1280,
+            height: ratio?.height || 720,
+            fps: 30,
+            visualSegments,
+            audioSegments,
+            musicSegments,
+            captionSegments,
+          });
+          notify("Exported Premiere Pro & DaVinci Resolve (.xml) timeline!");
+        }}
       />
 
       <WebMcpReview agent={webMcp} language={activeLanguage} />
@@ -2226,6 +2262,8 @@ export function App({ hostSession = null }) {
         <PreviewStage
           timelineMarkers={timelineMarkers}
           timelineScrubbingRef={timelineScrubbingRef}
+          activeBrandKit={autoEdit.activeBrandKit}
+          pinnedNotes={autoEdit.pinnedNotes}
           effectClips={trackVisibility.effects === false ? [] : faceAttachments.previewClips}
           effectVision={previewVisionAnalysis}
           alignmentPrimaryRange={previewVisualRange}
@@ -2906,6 +2944,16 @@ export function App({ hostSession = null }) {
       <OfflineModelsModal
         open={showOfflineModal}
         onClose={() => setShowOfflineModal(false)}
+      />
+      <BrandKitModal
+        open={showBrandKitModal}
+        onClose={() => setShowBrandKitModal(false)}
+        brandKits={autoEdit.brandKits}
+        activeKitId={autoEdit.activeBrandKitId}
+        onSelectKit={autoEdit.selectBrandKit}
+        onUpdateKit={autoEdit.updateBrandKit}
+        onAddKit={autoEdit.addBrandKit}
+        onApplyToProject={autoEdit.applyBrandKitToProject}
       />
       {toast ? <div className="toast">{toast}</div> : null}
     </main>

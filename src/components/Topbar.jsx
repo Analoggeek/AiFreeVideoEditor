@@ -116,6 +116,8 @@ export function Topbar({
   onOpenSwayMotion,
   onOpenShortcuts,
   onOpenOfflineStatus,
+  onOpenBrandKit,
+  onExportNleXml,
 }) {
   useSyncExternalStore(subscribeVideoProxy, getVideoProxyRevision);
   const proxyMode = getVideoProxyMode();
@@ -484,6 +486,17 @@ export function Topbar({
             <span className="cutaura-tool-pill-label">Offline</span>
           </button>
         ) : null}
+        {onOpenBrandKit ? (
+          <button
+            type="button"
+            className="cutaura-tool-pill"
+            title="Channel Brand Kit (Colors, Fonts & Watermark)"
+            onClick={onOpenBrandKit}
+          >
+            <Palette size={14} color="#ff6b3d" />
+            <span className="cutaura-tool-pill-label">Brand Kit</span>
+          </button>
+        ) : null}
         {onCycleTheme ? (
           <IconButton
             label={`Switch Theme (${studioTheme})`}
@@ -498,13 +511,13 @@ export function Topbar({
           </IconButton>
         ) : null}
         {hostService}
-        <nav className="topbar-community-links" aria-label={t("communityLinks", "社区链接")}>
+        <nav className="topbar-community-links" aria-label={t("communityLinks", "Community links")}>
           <a
             href={COMMUNITY_LINKS.discord}
             target="_blank"
             rel="noreferrer"
-            aria-label={t("discordCommunity", "Discord 社区")}
-            title={t("discordCommunity", "Discord 社区")}
+            aria-label={t("discordCommunity", "Discord Community")}
+            title={t("discordCommunity", "Discord Community")}
           >
             <DiscordLogo size={19} weight="fill" aria-hidden="true" />
           </a>
@@ -512,8 +525,8 @@ export function Topbar({
             href={COMMUNITY_LINKS.github}
             target="_blank"
             rel="noreferrer"
-            aria-label={t("githubRepository", "GitHub 仓库")}
-            title={t("githubRepository", "GitHub 仓库")}
+            aria-label={t("githubRepository", "GitHub Repository")}
+            title={t("githubRepository", "GitHub Repository")}
           >
             <GithubLogo size={19} weight="fill" aria-hidden="true" />
           </a>
@@ -521,8 +534,8 @@ export function Topbar({
             href={COMMUNITY_LINKS.x}
             target="_blank"
             rel="noreferrer"
-            aria-label={t("xProfile", "X 个人主页")}
-            title={t("xProfile", "X 个人主页")}
+            aria-label={t("xProfile", "X Profile")}
+            title={t("xProfile", "X Profile")}
           >
             <XLogo size={19} weight="fill" aria-hidden="true" />
           </a>
@@ -553,6 +566,7 @@ export function Topbar({
                 exportSettings={exportSettings}
                 setExportSettings={setExportSettings}
                 handleExportVideo={handleExportVideo}
+                onExportNleXml={onExportNleXml}
                 onClose={() => setShowExportMenu(false)}
               />
             </Popover>
