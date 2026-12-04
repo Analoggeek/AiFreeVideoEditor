@@ -24,6 +24,8 @@ export function CaptionOverlay({
   captionStyle,
   placement,
   frameSize,
+  progress = null,
+  localTime = null,
   onPointerDown,
   onDoubleClick,
 }) {
@@ -69,9 +71,10 @@ export function CaptionOverlay({
         captionStyle,
         referenceFrame: renderFrame,
         renderFrame,
+        progress,
       });
     },
-    [captionSize, captionStyle, fontRevision, renderFrame, text],
+    [captionSize, captionStyle, fontRevision, progress, renderFrame, text],
   );
 
   useEffect(() => {
@@ -108,6 +111,22 @@ export function CaptionOverlay({
     ? `${snapToPhysicalPixel((renderFrame.height * placementY) / 100, devicePixelRatio)}px`
     : `${placementY || 78}%`;
 
+  const animMode = captionStyle?.animation || "none";
+  const elapsed = Number.isFinite(Number(localTime)) ? Math.max(0, Number(localTime)) : 1;
+  let animScale = 1;
+  let animOffsetY = 0;
+  let animOpacity = 1;
+  if (animMode === "pop" && elapsed < 0.16) {
+    const p = elapsed / 0.16;
+    animScale = 0.84 + 0.22 * Math.sin(p * Math.PI * 0.65);
+  } else if (animMode === "bounce" && elapsed < 0.24) {
+    const p = elapsed / 0.24;
+    animOffsetY = Math.round((1 - p) * -10 * Math.cos(p * Math.PI * 1.5));
+    animScale = 0.9 + 0.14 * Math.sin(p * Math.PI * 0.7);
+  } else if (animMode === "fade" && elapsed < 0.2) {
+    animOpacity = Math.max(0.15, elapsed / 0.2);
+  }
+
   return (
     <button
       className={`caption-overlay ${fontStatus === "loading" ? "is-font-loading" : ""}`}
@@ -120,6 +139,8 @@ export function CaptionOverlay({
         borderRadius: `${layout.metrics.radius}px`,
         left,
         top,
+        opacity: animOpacity,
+        transform: `translate(-50%, -50%) translateY(${animOffsetY}px) scale(${animScale.toFixed(3)})`,
       }}
       onPointerDown={onPointerDown}
       onDoubleClick={onDoubleClick}

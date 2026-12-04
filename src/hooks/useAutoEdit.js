@@ -6,7 +6,8 @@ import { getCaptionStylePreset, applyCaptionPresetToStyle } from "../lib/caption
 import { getVisualSegmentsTotal, makeId } from "../lib/timeline.js";
 
 export function useAutoEdit({
-  language, visualSegments, setVisualSegments, sourceAudioBlob,
+  language, visualSegments, setVisualSegments, setImageDuration, setImageClipCount,
+  setSelectedVisualSegmentId, sourceAudioBlob,
   captionSegments, commitCaptionSegments, setCaptionsEnabled,
   setCaptionStyle, setCaptionStylePresetId, setCaptionSize,
   setTrackVisibility, setSelectedSegmentId, setSelectedTrack, notify, t,
@@ -240,9 +241,13 @@ export function useAutoEdit({
     setJob({ running: true, progress: 5, phase: "Starting Universal AI Auto-Edit..." });
 
     try {
+      const effectiveAudioBlob = sourceAudioBlob
+        || visualSegments.find((seg) => seg.type === "video" && seg.blob instanceof Blob)?.blob
+        || null;
+
       const { editedSegments, stats } = await runUniversalAutoEdit({
         visualSegments,
-        sourceAudioBlob,
+        sourceAudioBlob: effectiveAudioBlob,
         options: smartOptions,
         onProgress: ({ progress, phase }) => setJob({ running: true, progress, phase }),
       });
@@ -251,13 +256,20 @@ export function useAutoEdit({
       if (setVisualSegments) {
         setVisualSegments(editedSegments);
       }
+      const nextDuration = getVisualSegmentsTotal(editedSegments);
+      setImageDuration?.(nextDuration);
+      setImageClipCount?.(Math.max(1, Math.ceil(nextDuration / 2)));
+      if (editedSegments[0]?.id) {
+        setSelectedVisualSegmentId?.(editedSegments[0].id);
+        setSelectedTrack?.("image");
+      }
 
       let captionCount = 0;
       let captionNote = "";
-      if (smartOptions.autoCaptions && sourceAudioBlob) {
+      if (smartOptions.autoCaptions && effectiveAudioBlob) {
         try {
           setJob({ running: true, progress: 80, phase: "Downloading / running Whisper AI captions..." });
-          const asrResult = await transcribeAudioToCaptionSegments(sourceAudioBlob, {
+          const asrResult = await transcribeAudioToCaptionSegments(effectiveAudioBlob, {
             preferredLanguage: language || "en",
             timelineOffset: 0,
             grouping: "phrases",
@@ -314,6 +326,10 @@ export function useAutoEdit({
     setCaptionStyle,
     setCaptionStylePresetId,
     setCaptionsEnabled,
+    setImageClipCount,
+    setImageDuration,
+    setSelectedTrack,
+    setSelectedVisualSegmentId,
     setTrackVisibility,
     setVisualSegments,
     smartOptions,

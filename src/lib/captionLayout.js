@@ -199,6 +199,50 @@ function getFallbackTextWidth(text, fontSize) {
   );
 }
 
+function buildAutoKeywordRanges(lines, captionStyle = {}, progress = null) {
+  if (!captionStyle?.autoHighlight || !captionStyle?.highlightColor) return lines.map(() => []);
+  const wordTokens = [];
+  lines.forEach((line, lineIndex) => {
+    const matches = Array.from(String(line || "").matchAll(/[\p{L}\p{N}][\p{L}\p{N}'’_-]*/gu));
+    matches.forEach((match) => {
+      wordTokens.push({
+        lineIndex,
+        start: match.index,
+        end: match.index + match[0].length,
+        word: match[0],
+      });
+    });
+  });
+  if (!wordTokens.length) return lines.map(() => []);
+
+  const rangesByLine = lines.map(() => []);
+  const hasProgress = Number.isFinite(Number(progress)) && Number(progress) >= 0;
+  if (hasProgress && wordTokens.length > 1) {
+    const clamped = Math.max(0, Math.min(0.9999, Number(progress)));
+    const activeIndex = Math.min(wordTokens.length - 1, Math.floor(clamped * wordTokens.length));
+    if (captionStyle.animation === "karaoke") {
+      for (let idx = 0; idx <= activeIndex; idx += 1) {
+        const tok = wordTokens[idx];
+        rangesByLine[tok.lineIndex].push({ start: tok.start, end: tok.end });
+      }
+      return rangesByLine;
+    }
+    const tok = wordTokens[activeIndex];
+    rangesByLine[tok.lineIndex].push({ start: tok.start, end: tok.end });
+    return rangesByLine;
+  }
+
+  // Static/paused frame: highlight the punchiest emphasis word(s) so presets always pop visually
+  const pickIndex = wordTokens.length <= 2
+    ? wordTokens.length - 1
+    : wordTokens.reduce((bestIdx, tok, idx) => (tok.word.length >= wordTokens[bestIdx].word.length ? idx : bestIdx), 0);
+  const chosen = wordTokens[pickIndex];
+  if (chosen) {
+    rangesByLine[chosen.lineIndex].push({ start: chosen.start, end: chosen.end });
+  }
+  return rangesByLine;
+}
+
 export function getCaptionTextLayout({
   context = getCaptionMeasurementContext(),
   text = "",
@@ -206,8 +250,12 @@ export function getCaptionTextLayout({
   captionStyle = {},
   referenceFrame,
   renderFrame,
+  progress = null,
 } = {}) {
   text = getCaptionDisplayText(text);
+  if (captionStyle?.uppercase) {
+    text = String(text ?? "").toUpperCase();
+  }
   const frame = normalizeFrameSize(renderFrame);
   const metrics = resolveCaptionMetrics({ captionSize, captionStyle, referenceFrame, renderFrame: frame });
   if (context) {
@@ -233,10 +281,15 @@ export function getCaptionTextLayout({
   const lines = context
     ? wrapCaptionText(context, text, contentWidth, metrics.letterSpacing)
     : String(text ?? "").split(/\r?\n/);
+
   const height = Math.max(
     metrics.minHeight,
     lines.length * metrics.lineHeight - metrics.lineGap + metrics.paddingY * 2,
   );
+
+  const manualRanges = getCaptionLineKeywordRanges(text, lines, captionStyle.highlightWords, captionStyle.highlightRanges);
+  const hasManualRanges = manualRanges.some((arr) => arr.length > 0);
+  const keywordRanges = hasManualRanges ? manualRanges : buildAutoKeywordRanges(lines, captionStyle, progress);
 
   return {
     text: String(text ?? ""),
@@ -246,7 +299,7 @@ export function getCaptionTextLayout({
     height,
     contentWidth,
     lines,
-    keywordRanges: getCaptionLineKeywordRanges(text, lines, captionStyle.highlightWords, captionStyle.highlightRanges),
+    keywordRanges,
     style: captionStyle,
   };
 }

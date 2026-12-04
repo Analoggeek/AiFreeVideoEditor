@@ -8,13 +8,16 @@ export const CAPTION_FONT_REVISION = import.meta.env?.VITE_CAPTION_FONT_REVISION
 const SYSTEM_CAPTION_STACK =
   'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
 
+const BASE_URL = (typeof import.meta !== "undefined" && import.meta.env?.BASE_URL) || "/";
+const fontUrl = (file) => `${BASE_URL}fonts/captions/${file}`;
+
 const font = (id, family, label, options = {}) => ({
   id,
   family,
   label,
   weight: options.weight || 400,
   category: options.category || "display",
-  sample: options.sample || "字幕 Caption",
+  sample: options.sample || "Caption Preview",
   googleFamily: options.googleFamily === false ? "" : (options.googleFamily || family),
   file: options.file || `${id}/font.ttf`,
   localUrl: options.localUrl || "",
@@ -105,14 +108,14 @@ export const CAPTION_FONT_CATALOG = [
   font("chonburi", "Chonburi", "Chonburi", { category: "display", sample: "คำบรรยายศิลป์" }),
 
   // Bundled AiFreeCaption high-impact fonts (work 100% offline)
-  font("anton", "Anton", "Anton (Impact)", { weight: 400, category: "display", sample: "BIG PUNCH CAPTIONS", localUrl: "/fonts/captions/anton.woff2" }),
-  font("montserrat-black", "Montserrat", "Montserrat Black", { weight: 900, category: "display", sample: "HORMOZI STYLE", localUrl: "/fonts/captions/montserrat-black.ttf" }),
-  font("poppins-black", "Poppins", "Poppins Black", { weight: 900, category: "display", sample: "आज हम सीखेंगे", localUrl: "/fonts/captions/poppins-black.ttf" }),
-  font("titan-one", "Titan One", "Titan One", { weight: 400, category: "display", sample: "WAIT FOR IT", localUrl: "/fonts/captions/titan-one.ttf" }),
-  font("righteous", "Righteous", "Righteous", { weight: 400, category: "display", sample: "LEVEL UP NOW", localUrl: "/fonts/captions/righteous.ttf" }),
-  font("bangers", "Bangers", "Bangers Comic", { weight: 400, category: "display", sample: "NO WAY!", localUrl: "/fonts/captions/bangers.ttf" }),
-  font("bowlby-one", "Bowlby One", "Bowlby One", { weight: 400, category: "display", sample: "BIGGEST EVER", localUrl: "/fonts/captions/bowlby-one.ttf" }),
-  font("space-mono-bold", "Space Mono", "Space Mono Bold", { weight: 700, category: "mono", sample: "TYPE AS YOU TALK", localUrl: "/fonts/captions/space-mono-bold.woff2" }),
+  font("anton", "Anton", "Anton (Impact)", { weight: 400, category: "display", sample: "BIG PUNCH CAPTIONS", localUrl: fontUrl("anton.woff2") }),
+  font("montserrat-black", "Montserrat", "Montserrat Black", { weight: 900, category: "display", sample: "HORMOZI STYLE", localUrl: fontUrl("montserrat-black.ttf") }),
+  font("poppins-black", "Poppins", "Poppins Black", { weight: 900, category: "display", sample: "आज हम सीखेंगे", localUrl: fontUrl("poppins-black.ttf") }),
+  font("titan-one", "Titan One", "Titan One", { weight: 400, category: "display", sample: "WAIT FOR IT", localUrl: fontUrl("titan-one.ttf") }),
+  font("righteous", "Righteous", "Righteous", { weight: 400, category: "display", sample: "LEVEL UP NOW", localUrl: fontUrl("righteous.ttf") }),
+  font("bangers", "Bangers", "Bangers Comic", { weight: 400, category: "display", sample: "NO WAY!", localUrl: fontUrl("bangers.ttf") }),
+  font("bowlby-one", "Bowlby One", "Bowlby One", { weight: 400, category: "display", sample: "BIGGEST EVER", localUrl: fontUrl("bowlby-one.ttf") }),
+  font("space-mono-bold", "Space Mono", "Space Mono Bold", { weight: 700, category: "mono", sample: "TYPE AS YOU TALK", localUrl: fontUrl("space-mono-bold.woff2") }),
 ];
 
 CAPTION_FONT_CATALOG.push(...CAPTION_FONT_ADDITIONS.map((item) => ({ ...font(item.id, item.family, item.label, item), ...item })));

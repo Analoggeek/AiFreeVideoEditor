@@ -41,7 +41,7 @@ export function useAudioTrackState() {
   const [sourceAudioStart, setSourceAudioStart] = useState(0);
   const [sourceAudioAssetId, setSourceAudioAssetId] = useState("");
   const [sourceAudioLinked, setSourceAudioLinked] = useState(true);
-  const [favoriteVoiceIds, setFavoriteVoiceIds] = useState(["af_heart", "zh_f_qinglan"]);
+  const [favoriteVoiceIds, setFavoriteVoiceIds] = useState(["af_heart", "am_fenrir"]);
   const [historyItems, setHistoryItems] = useState([]);
   const [recordedVoices, setRecordedVoices] = useState([]);
   const [recordingState, setRecordingState] = useState("idle");

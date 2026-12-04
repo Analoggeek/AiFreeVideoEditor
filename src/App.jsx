@@ -543,7 +543,7 @@ export function App({ hostSession = null }) {
     currentTime - (selectedVisualRange?.start ?? 0),
   ));
   const updateSelectedVisualEffects = (change) => {
-    if (!selectedVisualSegment?.id || trackLocks.image) return notify("请先选择未锁定的 Visuals 片段");
+    if (!selectedVisualSegment?.id || trackLocks.image) return notify(t("selectUnlockedVisualClip") || "Select an unlocked visual clip first");
     setVisualSegments((items) => {
       const nextItems = items.map((item) => {
       if (item.id !== selectedVisualSegment.id) return item;
@@ -874,7 +874,8 @@ export function App({ hostSession = null }) {
     setTrackVisibility((current) => ({ ...current, caption: true }));
   };
   const autoEdit = useAutoEdit({
-    language: activeLanguage, visualSegments, setVisualSegments, sourceAudioBlob,
+    language: activeLanguage, visualSegments, setVisualSegments, setImageDuration, setImageClipCount,
+    setSelectedVisualSegmentId, sourceAudioBlob,
     captionSegments, commitCaptionSegments, setCaptionsEnabled,
     setCaptionStyle, setCaptionStylePresetId, setCaptionSize,
     setTrackVisibility, setSelectedSegmentId, setSelectedTrack, notify, t,
@@ -1085,7 +1086,7 @@ export function App({ hostSession = null }) {
   };
   const deleteSelectedStickerSegment = () => {
     if (!selectedStickerSegment?.id) return;
-    commitStickerSegments(stickerSegments.filter((segment) => segment.id !== selectedStickerSegment.id), "已删除贴纸片段");
+    commitStickerSegments(stickerSegments.filter((segment) => segment.id !== selectedStickerSegment.id), "Sticker removed");
   };
 
   const { generateAvatarAcceptanceFrame, openAvatarPanel } = useAvatarGeneration({
@@ -1120,10 +1121,10 @@ export function App({ hostSession = null }) {
   const handleVoiceColorAssetReady = async ({ blob, decoded, profileName, sourceName }) => {
     const id = crypto.randomUUID(); const src = URL.createObjectURL(blob); imageUrlRefs.current.add(src);
     const asset = { id, type: "audio", kind: "voiceover", name: `${sourceName || t("audioClip")} · ${profileName}`,
-      meta: `${t("voiceColorTab", "音色")} · ${decoded.duration.toFixed(1)}s`, src, previewSrc: src, blob,
+      meta: `${t("voiceColorTab", "Voice Color")} · ${decoded.duration.toFixed(1)}s`, src, previewSrc: src, blob,
       duration: decoded.duration, peaks: decoded.peaks, generated: true, provider: "OpenVoice V2 · ONNX" };
     setUserAssets((items) => [asset, ...items]); setSelectedLibraryAssetId(id);
-    notify(t("voiceColorSavedToAssets", "音色迁移结果已保存到我的素材")); return asset;
+    notify(t("voiceColorSavedToAssets", "Voice conversion saved to My Assets")); return asset;
   };
   const applyVoiceColorToSelectedAudio = ({ blob, decoded, profileName, segment }) => {
     const url = URL.createObjectURL(blob); imageUrlRefs.current.add(url);
@@ -1156,7 +1157,7 @@ export function App({ hostSession = null }) {
       sourceAudioUrlRef.current = url; setSourceAudioBlob(blob); setSourceAudioUrl(url); setSourceAudioPeaks(decoded.peaks);
       setSourceAudioName(`${sourceVoiceColorOriginalRef.current.name || t("sourceTrack")} · ${profileName}`);
     } else { URL.revokeObjectURL(url); imageUrlRefs.current.delete(url); return false; }
-    notify(t("voiceColorClipReplaced", "已替换当前片段，可随时恢复原始声音"));
+    notify(t("voiceColorClipReplaced", "Clip audio replaced. Original audio can be restored anytime."));
     return true;
   };
   const restoreSelectedAudioVoiceColor = (segment) => {
@@ -1187,7 +1188,7 @@ export function App({ hostSession = null }) {
       setSourceAudioBlob(original.blob); setSourceAudioUrl(original.url); setSourceAudioPeaks(original.peaks);
       setSourceAudioName(original.name); setSourceAudioDuration(original.duration); sourceVoiceColorOriginalRef.current = null;
     } else return false;
-    notify(t("voiceColorOriginalRestored", "已恢复原始声音"));
+    notify(t("voiceColorOriginalRestored", "Original audio restored"));
     return true;
   };
 
@@ -1427,7 +1428,7 @@ export function App({ hostSession = null }) {
     setSelectedVisualOverlayId(overlay.id);
     setSelectedVisualSegmentId("");
     setSelectedTrack("overlay");
-    notify("已添加为画中画，可在预览中拖动、缩放和旋转");
+    notify(t("pipAddedHint", "Added as Picture-in-Picture. Drag, scale, or rotate in the preview."));
   };
   const updateVisualOverlayById = (overlayId, transform) => {
     if (!overlayId || trackLocks.overlay) return;
@@ -2041,9 +2042,9 @@ export function App({ hostSession = null }) {
       if (audioFile && targetTrack === "music") {
         try {
           const decoded = await decodeWaveform(audioFile, 96);
-          replaceMusic(audioFile, decoded.duration, decoded.peaks, audioFile.name, "音乐已安全加入时间线");
+          replaceMusic(audioFile, decoded.duration, decoded.peaks, audioFile.name, "Music added to timeline");
         } catch (error) {
-          notify(error instanceof Error ? `无法读取该音频：${error.message}` : "无法读取该音频文件");
+          notify(error instanceof Error ? `Could not read audio: ${error.message}` : "Could not read this audio file");
         }
         return;
       }
@@ -2784,15 +2785,15 @@ export function App({ hostSession = null }) {
             filters: t("visualTabEffects"),
             animation: t("visualTabAnimation"),
             speed: t("visualTabSpeed"),
-            vector: t("vectorProperties", "矢量"),
-            timing: t("overlayTiming", "层级与时长"),
+            vector: t("vectorProperties", "Vector"),
+            timing: t("overlayTiming", "Layer & Timing"),
             repair: t("repairTab"),
             effects: t("effects"),
             caption: t("caption"),
             voice: t("aiVoice"),
             audio: t("mobileClipAudio"),
             fade: t("mobileClipFade"),
-            "voice-color": t("voiceColorTab", "音色"),
+            "voice-color": t("voiceColorTab", "Voice Color"),
             processing: getAudioProcessingCopy(uiLanguage).processing,
             sticker: t("stickerProperties"),
           }[mobileInspectorSection]) || (mobilePanelOrigin === "audio-clip"
@@ -2802,7 +2803,7 @@ export function App({ hostSession = null }) {
               : mobilePanelOrigin === "visual-clip"
                 ? t("visualPanelTitle")
                 : mobilePanelOrigin === "overlay-clip"
-                  ? t("pictureInPicture", "画中画")
+                  ? t("pictureInPicture", "Picture-in-Picture")
                   : mobilePanelOrigin === "caption-clip"
                     ? t("caption")
                     : activeTool === "specialEffects" ? SPECIAL_EFFECTS_LABELS[activeLanguage] : activeTool === "templates" ? templateCopy(activeLanguage).title : t(activeTool))}</strong>
@@ -2811,11 +2812,11 @@ export function App({ hostSession = null }) {
               <button className={mobilePanel === "tools" ? "is-active" : ""} type="button" role="tab" aria-selected={mobilePanel === "tools"} onClick={() => changeMobilePanel("tools")}>{t("mobileDrawerTools")}</button>
               <button className={mobilePanel === "inspector" ? "is-active" : ""} type="button" role="tab" aria-selected={mobilePanel === "inspector"} onClick={() => changeMobilePanel("inspector")}>{t("properties")}</button>
             </div> : null}
-            <button className="mobile-sheet-close" type="button" aria-label={t("close", "关闭")} onClick={() => changeMobilePanel("")}><X size={20} /></button>
+            <button className="mobile-sheet-close" type="button" aria-label={t("close", "Close")} onClick={() => changeMobilePanel("")}><X size={20} /></button>
           </div>
         </header>
       ) : null}
-      {mobilePanel ? <button className="mobile-sheet-backdrop" type="button" aria-label={t("close", "关闭")} onClick={() => changeMobilePanel("")} /> : null}
+      {mobilePanel ? <button className="mobile-sheet-backdrop" type="button" aria-label={t("close", "Close")} onClick={() => changeMobilePanel("")} /> : null}
 
       {replacementClip ? <VisualReplacementDialog key={replacementClip.id} language={activeLanguage} t={t}
         clip={replacementClip}

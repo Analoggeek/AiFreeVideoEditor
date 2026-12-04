@@ -285,8 +285,38 @@ export function MediaPanel({
           <form className="library-search" onSubmit={(event) => event.preventDefault()}>
             <input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder={searchLabel} aria-label={searchLabel} />
           </form>
+          {(libraryType === "image" || libraryType === "video" || libraryType === "audio") ? (
+            <div className="vector-category-row" role="group" aria-label="Indian Creator Picks">
+              {(libraryType === "audio"
+                ? [
+                    ["indian music", "Indian Vibe"],
+                    ["sitar", "Sitar"],
+                    ["tabla", "Tabla Beat"],
+                    ["bollywood", "Lo-Fi / Desi"],
+                    ["ambient", "Calm Ambient"],
+                  ]
+                : [
+                    ["india landscape", "India"],
+                    ["jaipur", "Jaipur"],
+                    ["mumbai", "Mumbai"],
+                    ["himalayas", "Himalayas"],
+                    ["diwali", "Diwali"],
+                    ["indian food", "Street Food"],
+                  ]
+              ).map(([q, label]) => (
+                <button
+                  key={q}
+                  type="button"
+                  className={libraryQuery === q ? "is-active" : ""}
+                  onClick={() => setLibraryQuery(q)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
           {libraryType === "vector" ? (
-            <div className="vector-category-row" role="group" aria-label={t("vectorCategories", "矢量素材分类")}>
+            <div className="vector-category-row" role="group" aria-label={t("vectorCategories", "Vector categories")}>
               {VECTOR_CATEGORIES.map((category) => (
                 <button
                   type="button"
@@ -1221,6 +1251,7 @@ export function ToolPanel(props) {
 
   const applyCaptionStylePreset = (preset) => {
     if (!preset) return;
+    setCaptionsEnabled(true);
     if (editingCurrentCaption) {
       setCaptionSegments((items) => items.map((segment) => (
         segment.id === selectedCaptionSegment.id
@@ -1242,6 +1273,9 @@ export function ToolPanel(props) {
         const { styleOverrides: _styleOverrides, fontId: _fontId, ...rest } = segment;
         return rest;
       }));
+    }
+    if (preset.style?.fontId && preset.style.fontId !== "default") {
+      ensureCaptionFontLoaded(preset.style.fontId, selectedCaptionSegment?.text || "").catch(() => {});
     }
     setCaptionStyleMenuOpen(false);
   };
