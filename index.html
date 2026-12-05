@@ -3,711 +3,1016 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CutAura Studio — Local-First AI Video Editor for Web, macOS &amp; Windows</title>
+    <title>CutAura Studio — Raw Video. Reimagined. Local-First AI Video Editor</title>
     <meta
       name="description"
-      content="CutAura Studio is a local-first AI video editor with one-click Smart Auto-Edit, viral animated captions, speed ramps, pro audio auto-ducking, 4K WebCodecs export, and offline installers for macOS (Intel &amp; Apple Silicon) and Windows."
+      content="Turn hours of raw footage into cinematic content. Local-first AI auto-editing, creator captions, Bezier speed ramps, pro audio ducking, Channel Brand Kits, and 4K WebCodecs export on Web, Windows, macOS Intel, and Apple Silicon."
     />
-    <meta name="theme-color" content="#090a0d" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#090A0C" />
+    <link rel="canonical" href="https://analoggeek.github.io/AiFreeVideoEditor/" />
+
+    <!-- Open Graph / Social Previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CutAura Studio — Raw Video. Reimagined." />
+    <meta
+      property="og:description"
+      content="Local-first AI video editor with Smart Auto-Edit, 13+ viral & Hindi caption styles, Bezier speed ramps, audio auto-ducking, and offline desktop apps for Windows & macOS."
+    />
+    <meta property="og:url" content="https://analoggeek.github.io/AiFreeVideoEditor/" />
+    <meta property="og:image" content="https://analoggeek.github.io/AiFreeVideoEditor/assets/sample-portrait.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CutAura Studio — Local-First AI Video Editor" />
+    <meta
+      name="twitter:description"
+      content="AI-powered editing, creator captions, and 4K finishing — all on your device."
+    />
+    <meta name="twitter:image" content="https://analoggeek.github.io/AiFreeVideoEditor/assets/sample-portrait.png" />
+
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icons/cutaura-logo.svg" type="image/svg+xml" />
-    <link rel="alternate icon" href="./public/icons/cutaura-logo.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="./icons/cutaura-logo.png" type="image/png" />
     <link rel="apple-touch-icon" href="./icons/timeline-studio-apple-touch.png" />
-    <style>
-      :root {
-        --bg: #090a0d;
-        --bg-elev: #111319;
-        --bg-card: #15171f;
-        --border: rgba(255, 255, 255, 0.085);
-        --border-ember: rgba(255, 92, 53, 0.48);
-        --text: #f5f5f4;
-        --muted: #9ca3af;
-        --ember: #ff5c35;
-        --amber: #f59e0b;
-        --gold: #f5b942;
-        --sage: #22c55e;
-        --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
 
-      * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--font); }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        overflow-x: hidden;
-        background:
-          radial-gradient(ellipse 75% 42% at 50% -6%, rgba(255, 92, 53, 0.16), transparent 64%),
-          radial-gradient(ellipse 46% 32% at 88% 18%, rgba(245, 185, 66, 0.09), transparent 60%),
-          radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.032) 1px, transparent 0) 0 0 / 26px 26px,
-          var(--bg);
-        color: var(--text);
-        -webkit-font-smoothing: antialiased;
-      }
-      a { color: inherit; text-decoration: none; }
-      code { font-family: var(--mono); font-size: 0.88em; color: #fdba74; background: rgba(255, 92, 53, 0.12); padding: 2px 7px; border-radius: 6px; }
-      .wrap { width: min(1200px, 100% - 36px); margin: 0 auto; }
+    <!-- Editorial Typography: Space Grotesk + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/landing/landing.css" />
 
-      /* Floating Header */
-      .nav-outer { position: sticky; top: 14px; z-index: 60; padding: 0 18px; }
-      .nav-pill {
-        width: min(1200px, 100%);
-        margin: 0 auto;
-        height: 62px;
-        padding: 0 12px 0 16px;
-        border-radius: 16px;
-        background: rgba(17, 19, 25, 0.86);
-        backdrop-filter: blur(20px) saturate(150%);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 16px 44px rgba(0, 0, 0, 0.52);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "CutAura Studio",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web, Windows 10/11, macOS Intel, macOS Apple Silicon",
+        "url": "https://analoggeek.github.io/AiFreeVideoEditor/",
+        "license": "https://opensource.org/licenses/MIT",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
       }
-      .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
-      .brand img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; }
-      .ver-pill {
-        font-size: 11px;
-        font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 999px;
-        background: rgba(255, 92, 53, 0.14);
-        color: #ff9c7a;
-        border: 1px solid rgba(255, 92, 53, 0.34);
-      }
-      .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
-      .nav-links a:hover { color: var(--text); }
-      .nav-cta { display: flex; align-items: center; gap: 8px; }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 9px 16px;
-        border-radius: 10px;
-        font-size: 13.5px;
-        font-weight: 600;
-        cursor: pointer;
-        border: 1px solid transparent;
-        transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.16s ease, border-color 0.16s ease;
-      }
-      .btn:hover { transform: translateY(-1px); }
-      .btn-ember {
-        background: linear-gradient(135deg, #ff5c35 0%, #ff8a3d 100%);
-        color: #ffffff;
-        box-shadow: 0 8px 26px rgba(255, 92, 53, 0.34);
-      }
-      .btn-ember:hover { box-shadow: 0 12px 34px rgba(255, 92, 53, 0.48); }
-      .btn-outline { background: rgba(255, 255, 255, 0.045); border-color: var(--border); color: var(--text); }
-      .btn-outline:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.22); }
-      .btn-lg { padding: 13px 22px; font-size: 15px; border-radius: 12px; }
-
-      /* Hero */
-      .hero { padding: 56px 0 36px; text-align: center; }
-      .hero-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 14px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.045);
-        border: 1px solid var(--border);
-        font-size: 12.5px;
-        font-weight: 500;
-        color: #e7e5e4;
-        margin-bottom: 20px;
-      }
-      .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2); }
-      .hero h1 {
-        margin: 0 auto 16px;
-        max-width: 900px;
-        font-size: clamp(38px, 6vw, 72px);
-        line-height: 1.02;
-        letter-spacing: -0.045em;
-        font-weight: 800;
-      }
-      .ember-grad {
-        background: linear-gradient(120deg, #ffffff 0%, #ffd5b8 42%, #ff5c35 95%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      .hero-lead {
-        margin: 0 auto 28px;
-        max-width: 690px;
-        font-size: 17px;
-        line-height: 1.6;
-        color: var(--muted);
-      }
-      .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 20px; }
-      .hero-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 42px; }
-      .spec-chip { padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #d6d3d1; background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); }
-
-      /* Interactive Studio Deck */
-      .studio-deck {
-        border-radius: 22px;
-        background: linear-gradient(180deg, #161820, #0d0e13);
-        border: 1px solid rgba(255, 255, 255, 0.11);
-        box-shadow: 0 36px 100px rgba(0, 0, 0, 0.72);
-        overflow: hidden;
-        text-align: left;
-      }
-      .deck-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 12px;
-        padding: 12px 18px;
-        background: rgba(255, 255, 255, 0.025);
-        border-bottom: 1px solid var(--border);
-      }
-      .traffic { display: flex; gap: 7px; }
-      .traffic i { display: block; width: 11px; height: 11px; border-radius: 50%; }
-      .deck-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-      .deck-tab {
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--muted);
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-size: 12.5px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .deck-tab.is-active { background: rgba(255, 92, 53, 0.16); border-color: rgba(255, 92, 53, 0.42); color: #ffd8cb; }
-      .deck-grid { display: grid; grid-template-columns: 235px 1fr 270px; min-height: 410px; }
-      .deck-col { padding: 16px; background: rgba(10, 11, 15, 0.65); display: flex; flex-direction: column; gap: 10px; }
-      .deck-col.left { border-right: 1px solid var(--border); }
-      .deck-col.right { border-left: 1px solid var(--border); }
-      .thumb-card { display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 11px; background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); }
-      .thumb-card img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-      .thumb-card strong { display: block; font-size: 12.5px; margin-bottom: 2px; }
-      .thumb-card span { font-size: 11px; color: var(--muted); }
-      .deck-center { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-      .canvas-preview {
-        position: relative;
-        height: 252px;
-        border-radius: 14px;
-        overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: #08090c;
-      }
-      .canvas-preview img.preview-photo { width: 100%; height: 100%; object-fit: cover; transition: filter 0.35s ease, transform 0.45s ease; }
-      .canvas-overlay {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(180deg, rgba(11, 12, 15, 0.45) 0%, transparent 40%, rgba(11, 12, 15, 0.88) 100%);
-        padding: 14px 16px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-      .caption-box {
-        align-self: center;
-        padding: 9px 18px;
-        border-radius: 10px;
-        background: rgba(11, 12, 15, 0.88);
-        border: 1px solid rgba(255, 92, 53, 0.55);
-        font-size: 14.5px;
-        font-weight: 800;
-        letter-spacing: -0.01em;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-      }
-
-      /* Animated Playhead Track */
-      .track-stack { position: relative; display: flex; flex-direction: column; gap: 7px; }
-      .playhead-sweep {
-        position: absolute;
-        top: -4px;
-        bottom: -4px;
-        width: 2px;
-        background: #ffffff;
-        box-shadow: 0 0 10px rgba(255, 92, 53, 0.9);
-        z-index: 4;
-        animation: sweepTimeline 6.5s linear infinite;
-        pointer-events: none;
-      }
-      @keyframes sweepTimeline {
-        0% { left: 4%; }
-        100% { left: 95%; }
-      }
-      .track-lane { height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); padding: 3px; display: flex; gap: 4px; }
-      .clip-bar { height: 100%; border-radius: 6px; padding: 0 10px; font-size: 11px; font-weight: 600; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
-
-      /* Sections */
-      .section { padding: 72px 0; }
-      .sec-head { max-width: 700px; margin: 0 auto 40px; text-align: center; }
-      .kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #ff8a3d; margin-bottom: 10px; }
-      .sec-head h2 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.035em; }
-      .sec-head p { margin: 0; font-size: 15.5px; line-height: 1.62; color: var(--muted); }
-
-      /* Caption Gallery Strip */
-      .cap-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 14px; }
-      .cap-card {
-        border-radius: 15px;
-        background: var(--bg-card);
-        border: 1px solid var(--border);
-        padding: 10px;
-        cursor: pointer;
-        transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-        text-align: left;
-      }
-      .cap-card:hover { transform: translateY(-2px); border-color: var(--border-ember); }
-      .cap-card.is-active { border-color: var(--ember); background: rgba(255, 92, 53, 0.12); box-shadow: 0 10px 30px rgba(255, 92, 53, 0.18); }
-      .cap-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; display: block; margin-bottom: 8px; background: #090a0d; }
-      .cap-card strong { display: block; font-size: 13px; margin-bottom: 2px; }
-      .cap-card span { font-size: 11px; color: var(--muted); }
-
-      /* Bento Grid */
-      .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
-      .bento-card {
-        grid-column: span 4;
-        border-radius: 18px;
-        background: var(--bg-card);
-        border: 1px solid var(--border);
-        padding: 22px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 16px;
-        transition: border-color 0.2s ease, transform 0.2s ease;
-      }
-      .bento-card.span-6 { grid-column: span 6; }
-      .bento-card:hover { border-color: var(--border-ember); transform: translateY(-2px); }
-      .bento-card h3 { margin: 0 0 6px; font-size: 18.5px; letter-spacing: -0.02em; }
-      .bento-card p { margin: 0; font-size: 13.5px; line-height: 1.58; color: var(--muted); }
-      .bento-visual { border-radius: 12px; border: 1px solid var(--border); background: #0c0d12; padding: 12px; overflow: hidden; }
-      .wave-bars { display: flex; align-items: flex-end; gap: 4px; height: 48px; }
-      .wave-bars span { flex: 1; border-radius: 3px; background: linear-gradient(180deg, #ff5c35, #f59e0b); animation: eqPulse 1.4s ease-in-out infinite alternate; }
-      @keyframes eqPulse { from { opacity: 0.45; transform: scaleY(0.55); } to { opacity: 1; transform: scaleY(1); } }
-
-      /* Matrix table */
-      .matrix-card {
-        border-radius: 20px;
-        background: var(--bg-card);
-        border: 1px solid var(--border);
-        overflow: hidden;
-      }
-      table.matrix { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
-      table.matrix th, table.matrix td { padding: 14px 18px; border-bottom: 1px solid var(--border); }
-      table.matrix th { background: rgba(255, 255, 255, 0.03); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-      table.matrix tr:last-child td { border-bottom: none; }
-
-      /* Tabbed Offline Installer Hub */
-      .dl-shell {
-        border-radius: 22px;
-        background: linear-gradient(180deg, #161820, #101218);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        padding: 28px;
-        display: grid;
-        grid-template-columns: 280px 1fr;
-        gap: 24px;
-      }
-      .os-tab-list { display: flex; flex-direction: column; gap: 8px; }
-      .os-tab { padding: 13px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); color: var(--text); text-align: left; cursor: pointer; transition: all 0.15s ease; }
-      .os-tab.is-active { background: rgba(255, 92, 53, 0.15); border-color: rgba(255, 92, 53, 0.5); }
-      .os-tab strong { display: block; font-size: 14px; margin-bottom: 2px; }
-      .os-tab span { font-size: 12px; color: var(--muted); }
-      .os-detail { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 6px 4px; }
-      .cmd-box { font-family: var(--mono); font-size: 12.5px; padding: 12px 14px; border-radius: 11px; background: #07080b; border: 1px solid var(--border); color: #fdba74; display: flex; align-items: center; justify-content: space-between; gap: 10px; overflow-x: auto; }
-      .copy-btn { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
-      .checklist { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13.5px; color: #e7e5e4; }
-      .checklist li::before { content: "✓"; color: var(--sage); font-weight: 700; margin-right: 8px; }
-
-      footer { border-top: 1px solid var(--border); padding: 34px 0 52px; margin-top: 28px; color: var(--muted); font-size: 13.5px; }
-      .footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
-
-      @media (max-width: 980px) {
-        .deck-grid, .dl-shell { grid-template-columns: 1fr; }
-        .workflow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-      }
-      @media (max-width: 560px) {
-        .workflow-steps { grid-template-columns: 1fr !important; }
-      }
-        .deck-col.left, .deck-col.right { border: none; border-top: 1px solid var(--border); }
-        .bento-card, .bento-card.span-6 { grid-column: span 12; }
-        .nav-links { display: none; }
-        .checklist { grid-template-columns: 1fr; }
-      }
-    </style>
+    </script>
   </head>
+
   <body>
-    <div class="nav-outer">
-      <header class="nav-pill">
-        <a href="#" class="brand">
-          <img src="./icons/cutaura-logo.png" onerror="this.onerror=null;this.src='./public/icons/cutaura-logo.png';" alt="CutAura Studio Logo" />
-          <span>CutAura Studio</span>
-          <span class="ver-pill">v2.0</span>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- SECTION 1 — FLOATING STICKY NAVIGATION -->
+    <div class="site-nav-wrap">
+      <header class="site-nav" id="site-nav">
+        <a href="#" class="nav-brand" aria-label="CutAura Studio home">
+          <img src="./icons/cutaura-logo.svg" alt="CutAura Studio mark" />
+          <span>CutAura</span>
+          <span class="nav-brand-badge">STUDIO</span>
         </a>
 
-        <nav class="nav-links" aria-label="Primary navigation">
+        <nav class="nav-center" aria-label="Primary navigation">
+          <a href="#product">Product</a>
+          <a href="#features">Features</a>
           <a href="#captions">Caption Styles</a>
-          <a href="#auto-edit">Smart Auto-Edit</a>
-          <a href="#runtime">Web vs Desktop</a>
-          <a href="#download">Offline Installers</a>
-          <a href="https://github.com/Analoggeek/AiFreeVideoEditor" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="#downloads">Downloads</a>
         </nav>
 
-        <div class="nav-cta">
-          <a class="btn btn-outline" href="#download">Installers</a>
-          <a class="btn btn-ember" href="./editor.html">Open Studio →</a>
+        <div class="nav-right">
+          <a
+            class="btn btn-ghost"
+            href="https://github.com/Analoggeek/AiFreeVideoEditor"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
+          <a class="btn btn-primary" href="./editor.html">Launch Studio</a>
         </div>
+
+        <button
+          type="button"
+          class="nav-mobile-toggle"
+          id="nav-mobile-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
       </header>
+
+      <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+        <a class="mobile-link" href="#product">Product</a>
+        <a class="mobile-link" href="#features">Features</a>
+        <a class="mobile-link" href="#captions">Caption Styles</a>
+        <a class="mobile-link" href="#downloads">Downloads</a>
+        <div class="mobile-drawer-actions">
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/Analoggeek/AiFreeVideoEditor"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
+          <a class="btn btn-primary" href="./editor.html">Launch Studio</a>
+        </div>
+      </nav>
     </div>
 
-    <main>
-      <section class="hero">
+    <main id="main-content">
+      <!-- SECTION 2 — CINEMATIC HERO -->
+      <section class="hero" aria-labelledby="hero-title">
         <div class="wrap">
-          <div class="hero-eyebrow">
-            <span class="dot-live"></span>
-            <span>100% Local-First AI · WebGPU + WebCodecs · Zero Cloud Uploads</span>
+          <div class="hero-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Local-First AI Engine · WebGPU + WebCodecs · Zero Cloud Uploads</span>
           </div>
 
-          <h1>
-            <span class="ember-grad">Raw Video In.</span><br />
-            Viral Cinema Out.
-          </h1>
+          <div class="hero-top">
+            <h1 id="hero-title">
+              Raw Video.<br />
+              <span class="accent-word">Reimagined.</span>
+            </h1>
 
-          <p class="hero-lead">
-            <strong>CutAura Studio</strong> turns raw footage into polished reels, shorts, and YouTube films directly on your device—with
-            <strong>One-Click Smart Auto-Edit</strong> (pacing cuts, transitions, motion animations &amp; auto color grade),
-            <strong>13+ Creator Caption Styles</strong>, Bezier speed ramps, pro audio auto-ducking, and offline installers for
-            <strong>macOS (Intel x64 &amp; Apple Silicon)</strong> and <strong>Windows</strong>.
-          </p>
+            <div class="hero-aside">
+              <p class="hero-lead">
+                Turn hours of raw footage into cinematic content. AI-powered editing, creator captions and
+                professional finishing — all on your device.
+              </p>
 
-          <div class="hero-actions">
-            <a class="btn btn-ember btn-lg" href="./editor.html">⚡ Launch Web Studio</a>
-            <a class="btn btn-outline btn-lg" href="#download">⬇ Download Mac &amp; Windows App</a>
-            <a class="btn btn-outline btn-lg" href="https://github.com/Analoggeek/AiFreeVideoEditor" target="_blank" rel="noreferrer">★ GitHub Repo</a>
-          </div>
-
-          <div class="hero-specs">
-            <span class="spec-chip"> macOS Intel (x64)</span>
-            <span class="spec-chip"> macOS Apple Silicon (M1–M4)</span>
-            <span class="spec-chip">⊞ Windows 10/11 (.exe)</span>
-            <span class="spec-chip">✦ Hindi / Devanagari &amp; 15+ Languages</span>
-          </div>
-
-          <div class="studio-deck" aria-label="Interactive CutAura Studio preview">
-            <div class="deck-bar">
-              <div class="traffic" aria-hidden="true">
-                <i style="background: #ff5f56"></i>
-                <i style="background: #ffbd2e"></i>
-                <i style="background: #27c93f"></i>
+              <div class="hero-ctas">
+                <a class="btn btn-primary btn-lg" href="./editor.html">Launch Web Studio →</a>
+                <a class="btn btn-secondary btn-lg" href="#downloads">Download for Desktop</a>
               </div>
-              <div class="deck-tabs" role="tablist">
-                <button type="button" class="deck-tab is-active" data-mode="auto">Smart Auto-Edit</button>
-                <button type="button" class="deck-tab" data-mode="captions">Viral Captions</button>
-                <button type="button" class="deck-tab" data-mode="speed">Bezier Speed Ramp</button>
-                <button type="button" class="deck-tab" data-mode="audio">Auto-Duck Audio</button>
+
+              <div class="platform-strip" aria-label="Supported platforms">
+                <span class="platform-pill">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 5.5L10.5 4.4V11.5H3V5.5ZM11.5 4.25L21 3V11.5H11.5V4.25ZM3 12.5H10.5V19.6L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.75V12.5Z" />
+                  </svg>
+                  Windows
+                </span>
+                <span class="platform-pill">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M16.4 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.5-1-2.5-3.6ZM14.3 6.3c.6-.7 1-1.7.9-2.8-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.1Z" />
+                  </svg>
+                  macOS Intel
+                </span>
+                <span class="platform-pill">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M16.4 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.5-1-2.5-3.6ZM14.3 6.3c.6-.7 1-1.7.9-2.8-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.1Z" />
+                  </svg>
+                  Apple Silicon
+                </span>
+                <span class="platform-pill">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                  </svg>
+                  Web
+                </span>
               </div>
-              <a class="btn btn-ember" style="padding: 6px 12px; font-size: 12px" href="./editor.html">Launch Live →</a>
+            </div>
+          </div>
+
+          <!-- Realistic Interactive CutAura Editor Showcase -->
+          <div class="editor-showcase reveal" id="hero-showcase" aria-label="Interactive CutAura Studio workspace preview">
+            <div class="editor-topbar">
+              <div class="editor-window-meta">
+                <div class="traffic-lights" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <span class="editor-project-name">cutaura_reel_master_4k.timeline</span>
+              </div>
+
+              <div class="editor-mode-tabs" role="tablist" aria-label="Preview studio modes">
+                <button type="button" class="editor-mode-tab is-active" role="tab" aria-selected="true" data-mode="auto">
+                  Smart Auto-Edit
+                </button>
+                <button type="button" class="editor-mode-tab" role="tab" aria-selected="false" data-mode="captions">
+                  Creator Captions
+                </button>
+                <button type="button" class="editor-mode-tab" role="tab" aria-selected="false" data-mode="speed">
+                  Speed Ramp
+                </button>
+                <button type="button" class="editor-mode-tab" role="tab" aria-selected="false" data-mode="audio">
+                  Audio Ducking
+                </button>
+              </div>
+
+              <a class="btn btn-primary" style="padding: 6px 12px; font-size: 12px" href="./editor.html">
+                Open Live Studio →
+              </a>
             </div>
 
-            <div class="deck-grid">
-              <aside class="deck-col left">
-                <div style="font-size: 11px; font-weight: 700; color: #ff9c7a; text-transform: uppercase; letter-spacing: 0.08em">
-                  One-Click AI Suite
+            <div class="editor-workspace">
+              <div class="editor-rail" aria-hidden="true">
+                <div class="rail-icon is-active" title="Smart AI">AI</div>
+                <div class="rail-icon" title="Media">MD</div>
+                <div class="rail-icon" title="Captions">CC</div>
+                <div class="rail-icon" title="Audio">AU</div>
+                <div class="rail-icon" title="Color">FX</div>
+                <div class="rail-icon" title="Templates">TP</div>
+              </div>
+
+              <aside class="editor-bins" aria-label="Project media bin">
+                <span class="bin-label">Project Bin · Local</span>
+                <div class="bin-asset">
+                  <img src="./assets/sample-portrait.png" alt="Raw camera A-roll frame" />
+                  <div>
+                    <strong>A_Roll_Cam01.mp4</strong>
+                    <span>16:9 · 2160p · 60fps</span>
+                  </div>
                 </div>
-                <div class="thumb-card">
-                  <img src="./assets/smart/auto-edit-card-bg.webp" onerror="this.onerror=null;this.src='./public/assets/smart/auto-edit-card-bg.webp';" alt="Smart Auto-Edit" />
-                  <div><strong>Smart Auto-Edit</strong><span>Cuts + Transitions + Color</span></div>
+                <div class="bin-asset">
+                  <img src="./assets/caption-previews/hormozi-0.webp" alt="Hormozi caption preset" />
+                  <div>
+                    <strong>Whisper_Captions</strong>
+                    <span>Hormozi · EN / HI</span>
+                  </div>
                 </div>
-                <div class="thumb-card">
-                  <img src="./assets/caption-previews/hormozi-0.webp" onerror="this.onerror=null;this.src='./public/assets/caption-previews/hormozi-0.webp';" alt="Creator Captions" />
-                  <div><strong>Creator Captions</strong><span>Hormozi, MrBeast, Hindi</span></div>
-                </div>
-                <div class="thumb-card">
-                  <img src="./assets/effects/previews/cinematic-depth-hover.png" onerror="this.onerror=null;this.src='./public/assets/effects/previews/cinematic-depth-hover.png';" alt="Cinematic Depth" />
-                  <div><strong>3D Depth &amp; Sway</strong><span>Motion keyframes &amp; LUTs</span></div>
+                <div class="bin-asset">
+                  <img src="./assets/effects/previews/cinematic-depth-hover.png" alt="Depth grade preset" />
+                  <div>
+                    <strong>Cinema_Warm.lut</strong>
+                    <span>Brand Kit · Active</span>
+                  </div>
                 </div>
               </aside>
 
-              <div class="deck-center">
-                <div class="canvas-preview">
+              <div class="editor-stage-col">
+                <div class="stage-viewport">
+                  <video
+                    id="stage-video"
+                    class="stage-media"
+                    src="./assets/templates/3d-transform-beat/preview.mp4"
+                    poster="./assets/sample-portrait.png"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                  ></video>
                   <img
-                    id="sc-img"
-                    class="preview-photo"
+                    id="stage-image"
+                    class="stage-media"
                     src="./assets/sample-portrait.png"
-                    onerror="this.onerror=null;this.src='./public/assets/sample-portrait.png';"
-                    alt="Studio Preview Frame"
+                    alt="CutAura Studio preview stage"
+                    style="opacity: 0"
                   />
-                  <div class="canvas-overlay">
-                    <div style="display: flex; justify-content: space-between; align-items: center">
-                      <span class="ver-pill" id="sc-badge">Universal Auto-Edit</span>
-                      <span style="font-size: 11.5px; color: #e7e5e4; font-family: var(--mono)">16:9 · 4K 60fps · WebCodecs</span>
+
+                  <div class="stage-hud">
+                    <div class="stage-hud-top">
+                      <span class="stage-badge" id="stage-badge">SMART AUTO-EDIT · DEAD AIR TRIMMED</span>
+                      <span class="stage-kit-pill">● @CutAuraCreator · 2160p</span>
                     </div>
-                    <div class="caption-box" id="sc-caption">RAW FOOTAGE → CUTS · TRANSITIONS · AUTO COLOR</div>
-                    <div style="display: flex; justify-content: space-between; font-size: 11px; color: #d6d3d1; font-family: var(--mono)">
-                      <span>00:00.00</span>
-                      <span id="sc-summary">Auto-cuts dead air, adds transitions, zoom &amp; cinema color</span>
-                      <span>00:24.00</span>
+
+                    <div class="stage-pin">#1 Tighten hook cut (+0.4s)</div>
+
+                    <div class="stage-caption-live" id="stage-caption">
+                      RAW FOOTAGE <em>→ TIGHT CUTS · AUTO COLOR</em>
                     </div>
                   </div>
                 </div>
 
-                <div class="track-stack">
-                  <div class="playhead-sweep" aria-hidden="true"></div>
-                  <div class="track-lane">
-                    <div class="clip-bar" style="width: 31%; background: rgba(255,92,53,0.34); border: 1px solid rgba(255,92,53,0.55)">Cut 1 · Zoom In</div>
-                    <div class="clip-bar" style="width: 34%; background: rgba(245,185,66,0.24); border: 1px solid rgba(245,185,66,0.5)">⚡ Fade → Cut 2 · Grade</div>
-                    <div class="clip-bar" style="width: 33%; background: rgba(255,140,66,0.28); border: 1px solid rgba(255,140,66,0.5)">⚡ Wipe → Cut 3 · Sway</div>
-                  </div>
-                  <div class="track-lane">
-                    <div class="clip-bar" style="width: 44%; margin-left: 4%; background: rgba(34, 197, 94, 0.24); border: 1px solid rgba(34, 197, 94, 0.5)">CC Whisper Auto-Captions (Synced)</div>
-                    <div class="clip-bar" style="width: 46%; background: rgba(34, 197, 94, 0.24); border: 1px solid rgba(34, 197, 94, 0.5)">CC Highlight Keywords</div>
-                  </div>
+                <div class="stage-transport">
+                  <button type="button" class="transport-play" id="transport-play-btn">❚❚ Pause Preview</button>
+                  <span class="mono-tag" id="stage-timecode">00:04:12 / 00:18:00</span>
+                  <span class="mono-tag">WEBCODECS H.264 · READY</span>
                 </div>
               </div>
 
-              <aside class="deck-col right">
-                <div id="sc-inspector-title" style="font-size: 12.5px; font-weight: 700">Auto-Edit Output Plan</div>
-                <div class="thumb-card" style="flex-direction: column; align-items: flex-start; gap: 3px">
-                  <span id="sc-m1-label">Pacing &amp; Transitions</span>
-                  <strong id="sc-m1-val" style="color: #ff9c7a">Smart Beat Cuts + Fade / Zoom / Wipe</strong>
+              <aside class="editor-inspector" aria-label="Edit telemetry">
+                <span class="bin-label">Director Inspector</span>
+                <div class="inspector-metric">
+                  <span id="insp-m1-label">Dead Air Removed</span>
+                  <strong id="insp-m1-val">-24.6s Silence (&gt;0.7s)</strong>
                 </div>
-                <div class="thumb-card" style="flex-direction: column; align-items: flex-start; gap: 3px">
-                  <span id="sc-m2-label">Motion &amp; Color</span>
-                  <strong id="sc-m2-val" style="color: #fcd34d">Dynamic Ken Burns + Auto LUT</strong>
+                <div class="inspector-metric">
+                  <span id="insp-m2-label">Pacing &amp; Transitions</span>
+                  <strong id="insp-m2-val">Beat Cuts · Fade / Zoom / Wipe</strong>
                 </div>
-                <div class="thumb-card" style="flex-direction: column; align-items: flex-start; gap: 3px">
-                  <span id="sc-m3-label">Captions &amp; Audio</span>
-                  <strong id="sc-m3-val" style="color: #86efac">Whisper ONNX + -14 LUFS Ducking</strong>
+                <div class="inspector-metric">
+                  <span id="insp-m3-label">Color &amp; Output</span>
+                  <strong id="insp-m3-val">Auto-Cinema LUT · 4K WebCodecs</strong>
                 </div>
-                <a class="btn btn-ember" style="margin-top: auto; width: 100%" href="./editor.html">Open Studio Now →</a>
+                <a class="btn btn-primary" style="margin-top: auto; width: 100%" href="./editor.html">
+                  Edit This Flow Live →
+                </a>
               </aside>
+            </div>
+
+            <div class="editor-timeline">
+              <div class="timeline-ruler" aria-hidden="true">
+                <span>00:00</span>
+                <span>00:04</span>
+                <span>00:08</span>
+                <span>00:12</span>
+                <span>00:16</span>
+                <span>00:18</span>
+              </div>
+              <div class="timeline-tracks">
+                <div class="timeline-playhead" aria-hidden="true"></div>
+                <div class="track-row">
+                  <span class="track-name">V1 · CUT</span>
+                  <div class="track-lane">
+                    <div class="clip-block clip-v" style="width: 28%">A-Roll Hook · Zoom</div>
+                    <div class="clip-block clip-v" style="width: 34%">⚡ Fade → Beat Cut 02</div>
+                    <div class="clip-block clip-v" style="width: 36%">⚡ Wipe → Grade + Sway</div>
+                  </div>
+                </div>
+                <div class="track-row">
+                  <span class="track-name">CC · ASR</span>
+                  <div class="track-lane">
+                    <div class="clip-block clip-cc" style="width: 42%; margin-left: 3%">Whisper Sync · Hormozi</div>
+                    <div class="clip-block clip-cc" style="width: 48%">Auto Keyword Highlight</div>
+                  </div>
+                </div>
+                <div class="track-row">
+                  <span class="track-name">M1 · MIX</span>
+                  <div class="track-lane">
+                    <div class="clip-block clip-audio" style="width: 98%">
+                      Pro Audio Master · Auto-Ducked -12 dB Under Voice · -14 LUFS
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="captions" class="section">
+      <!-- SECTION 3 — PRODUCT SHOWCASE (ASYMMETRICAL BENTO GRID) -->
+      <section class="band" id="product" aria-labelledby="product-heading">
+        <div id="features"></div>
         <div class="wrap">
-          <div class="sec-head">
-            <div class="kicker">Creator Caption Styles</div>
-            <h2>Viral Subtitles &amp; Hindi / Multilingual AI Captions</h2>
+          <div class="section-index">[ 01 / PRODUCT CAPABILITIES ]</div>
+          <div class="band-header">
+            <h2 id="product-heading">Less editing. More creating.</h2>
             <p>
-              Built-in high-impact styles from <strong>AiFreeCaption</strong> with offline typography (Anton, Montserrat Black, Poppins Black,
-              Bangers, Space Mono) and instant Whisper ONNX speech recognition.
+              Six local-first engines built directly into the browser and desktop workspace—no render queues,
+              credits, or experimental flags.
             </p>
           </div>
 
-          <div class="cap-gallery" id="cap-gallery">
-            <button type="button" class="cap-card is-active" data-cap="hormozi">
-              <img src="./assets/caption-previews/hormozi-0.webp" onerror="this.onerror=null;this.src='./public/assets/caption-previews/hormozi-0.webp';" alt="Hormozi Style" />
-              <strong>Hormozi Punch</strong>
-              <span>Reels &amp; Shorts highlight</span>
-            </button>
-            <button type="button" class="cap-card" data-cap="mrbeast">
-              <img src="./assets/caption-previews/mrbeast-0.webp" onerror="this.onerror=null;this.src='./public/assets/caption-previews/mrbeast-0.webp';" alt="MrBeast Style" />
-              <strong>MrBeast Hook</strong>
-              <span>Big 2-word punchy caps</span>
-            </button>
-            <button type="button" class="cap-card" data-cap="devanagari-bold">
-              <img src="./assets/caption-previews/devanagari-bold-0.webp" onerror="this.onerror=null;this.src='./public/assets/caption-previews/devanagari-bold-0.webp';" alt="Hindi Devanagari Style" />
-              <strong>Hindi / Devanagari</strong>
-              <span>Heavy Hindi &amp; Marathi look</span>
-            </button>
-            <button type="button" class="cap-card" data-cap="karaoke">
-              <img src="./assets/caption-previews/karaoke-0.webp" onerror="this.onerror=null;this.src='./public/assets/caption-previews/karaoke-0.webp';" alt="Karaoke Style" />
-              <strong>Karaoke Pop</strong>
-              <span>Rose &amp; amber word sweep</span>
-            </button>
-            <button type="button" class="cap-card" data-cap="boxed">
-              <img src="./assets/caption-previews/boxed-0.webp" onerror="this.onerror=null;this.src='./public/assets/caption-previews/boxed-0.webp';" alt="Boxed Style" />
-              <strong>Boxed Creator</strong>
-              <span>High-contrast pill box</span>
-            </button>
-            <button type="button" class="cap-card" data-cap="neon">
-              <img src="./assets/caption-previews/neon-0.webp" onerror="this.onerror=null;this.src='./public/assets/caption-previews/neon-0.webp';" alt="Neon Glow Style" />
-              <strong>Electric Glow</strong>
-              <span>Glowing dark-scene type</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section id="auto-edit" class="section" style="padding-top: 10px">
-        <div class="wrap">
-          <div class="sec-head">
-            <div class="kicker">Smart Auto-Edit &amp; Pro Tools</div>
-            <h2>Drop Raw Footage. Let CutAura Assemble the Edit.</h2>
-            <p>
-              Works in every browser (Chrome, Brave, Safari, Edge) and in the offline desktop app—no experimental browser flags required.
-            </p>
-          </div>
-
-          <div class="bento">
-            <article class="bento-card span-6">
+          <div class="bento-grid">
+            <!-- 1. Smart Auto-Edit -->
+            <article class="bento-card bento-span-7 reveal">
               <div>
-                <h3>One-Click Smart Auto-Edit Pipeline</h3>
+                <div class="bento-meta">
+                  <span class="bento-num">01 / ZERO-PROMPT ENGINE</span>
+                  <span class="bento-pill">Dead-Air Trim &gt;0.7s</span>
+                </div>
+                <h3>Smart Auto-Edit</h3>
                 <p>
-                  Detects speech bursts &amp; pause troughs, splits raw clips into tight pacing beats, inserts smooth
-                  <code>Fade</code>, <code>Zoom</code>, <code>Wipe</code>, and <code>Blur</code> transitions, applies subtle Ken Burns zoom/sway animations,
-                  auto-corrects exposure &amp; contrast, and downloads Whisper captions on demand.
+                  Analyzes waveform energy to trim dead-air pauses, splits clips on natural cadence, inserts
+                  <code>Fade</code>, <code>Zoom</code>, <code>Wipe</code>, and <code>Blur</code> transitions, applies
+                  Ken Burns motion, and runs adaptive color grading in one click.
                 </p>
               </div>
-              <div class="bento-visual">
-                <svg viewBox="0 0 360 86" width="100%" height="86" fill="none">
-                  <path d="M10 70 C 75 70, 95 16, 155 16 C 215 16, 235 64, 350 26" stroke="#ff5c35" stroke-width="3.5" stroke-linecap="round" />
-                  <circle cx="155" cy="16" r="5.5" fill="#f5b942" />
-                  <circle cx="235" cy="52" r="5" fill="#ff5c35" />
-                  <text x="14" y="20" fill="#9ca3af" font-size="11" font-family="monospace">Bezier Speed Ramp · 4.0× Burst → 0.35× Slow-Mo</text>
+              <div class="autoedit-demo">
+                <div class="autoedit-visual">
+                  <img
+                    src="./assets/smart/auto-edit-card-bg.webp"
+                    alt="CutAura Smart Auto-Edit timeline node graph"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="autoedit-stats">
+                  <span class="mono-tag">RMS Silence Detection</span>
+                  <div class="cut-strip" aria-hidden="true">
+                    <div class="cut-keep" style="width: 34%">KEEP</div>
+                    <div class="cut-dead" style="width: 14%" title="Trimmed silence"></div>
+                    <div class="cut-keep" style="width: 28%">KEEP</div>
+                    <div class="cut-dead" style="width: 10%" title="Trimmed silence"></div>
+                    <div class="cut-keep" style="width: 14%">CUT</div>
+                  </div>
+                  <span class="mono-tag" style="color: var(--accent)">-24.6s Dead Air · 9 Cuts Built</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 2. AI Creator Captions -->
+            <article class="bento-card bento-span-5 reveal">
+              <div>
+                <div class="bento-meta">
+                  <span class="bento-num">02 / WHISPER ONNX</span>
+                  <span class="bento-pill">13+ Styles · EN &amp; HI</span>
+                </div>
+                <h3>AI Creator Captions</h3>
+                <p>
+                  Whisper small q8 ONNX transcribes speech inside a local WASM worker with waveform-aligned
+                  timestamps, bundled offline fonts, and Hindi/Devanagari support.
+                </p>
+              </div>
+              <div class="bento-media" style="height: 170px">
+                <img
+                  src="./assets/caption-previews/hormozi-0.webp"
+                  alt="Hormozi viral creator caption style preview"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </article>
+
+            <!-- 3. Cinematic Motion -->
+            <article class="bento-card bento-span-4 reveal">
+              <div>
+                <div class="bento-meta">
+                  <span class="bento-num">03 / MOTION &amp; DEPTH</span>
+                  <span class="bento-pill">Sway + 3D Parallax</span>
+                </div>
+                <h3>Cinematic Motion</h3>
+                <p>
+                  Procedural Sway Motion camera presets (Gentle Handheld, Dreamy Float, Beat Pulse, Dolly Drift) plus
+                  3D Depth &amp; Photo Parallax keyframes.
+                </p>
+              </div>
+              <div class="bento-media" style="height: 170px">
+                <img
+                  src="./assets/effects/previews/cinematic-depth-hover.png"
+                  alt="Cinematic depth and parallax effect preview"
+                  data-parallax="12"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </article>
+
+            <!-- 4. Bezier Speed Ramp -->
+            <article class="bento-card bento-span-4 reveal">
+              <div>
+                <div class="bento-meta">
+                  <span class="bento-num">04 / VELOCITY CURVES</span>
+                  <span class="bento-pill">0.2× to 8.0×</span>
+                </div>
+                <h3>Bezier Speed Ramp</h3>
+                <p>
+                  Non-linear time remapping with smooth velocity curves and pitch-preserved audio stretching.
+                </p>
+              </div>
+              <div class="bento-media" style="padding: 14px">
+                <div class="speed-presets" style="margin-bottom: 10px">
+                  <button type="button" class="mini-chip is-active" data-speed-preset="hero">Hero Ramp</button>
+                  <button type="button" class="mini-chip" data-speed-preset="bullet">Bullet Dip</button>
+                  <button type="button" class="mini-chip" data-speed-preset="montage">Montage</button>
+                </div>
+                <svg viewBox="0 0 360 90" width="100%" height="90" fill="none" aria-label="Bezier speed curve">
+                  <line x1="12" y1="45" x2="348" y2="45" stroke="#282A2D" stroke-dasharray="4 4" />
+                  <path
+                    id="bento-speed-path"
+                    d="M12 72 C 62 72, 84 16, 148 16 C 212 16, 232 64, 348 22"
+                    stroke="#C6FF5E"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                  />
+                  <circle id="bento-speed-dot1" cx="148" cy="16" r="5" fill="#F5F5F2" stroke="#090A0C" stroke-width="2" />
+                  <circle id="bento-speed-dot2" cx="232" cy="46" r="5" fill="#C6FF5E" stroke="#090A0C" stroke-width="2" />
                 </svg>
               </div>
             </article>
 
-            <article class="bento-card span-6">
+            <!-- 5. Professional Audio Ducking -->
+            <article class="bento-card bento-span-4 reveal">
               <div>
-                <h3>Pro Audio Master &amp; Auto-Ducking</h3>
+                <div class="bento-meta">
+                  <span class="bento-num">05 / MASTER AUDIO</span>
+                  <span class="bento-pill">-14 LUFS Target</span>
+                </div>
+                <h3>Professional Audio Ducking</h3>
                 <p>
-                  Automatically dips music <code>-12 dB</code> under voiceovers and captions, applies Podcast / Cinema / Punchy EQ profiles,
-                  and normalizes exports toward broadcast <code>-14 LUFS</code>.
+                  Automatically lowers music beds under voiceovers with smooth fades and Podcast, Cinema, and Vlog EQ
+                  presets.
                 </p>
               </div>
-              <div class="bento-visual">
-                <div class="wave-bars" aria-hidden="true">
-                  <span style="height: 42%; animation-delay: 0.05s"></span>
-                  <span style="height: 88%; animation-delay: 0.15s"></span>
-                  <span style="height: 58%; animation-delay: 0.25s"></span>
-                  <span style="height: 94%; animation-delay: 0.35s"></span>
-                  <span style="height: 35%; animation-delay: 0.45s"></span>
-                  <span style="height: 72%; animation-delay: 0.55s"></span>
-                  <span style="height: 90%; animation-delay: 0.65s"></span>
-                  <span style="height: 48%; animation-delay: 0.75s"></span>
-                  <span style="height: 82%; animation-delay: 0.85s"></span>
-                  <span style="height: 40%; animation-delay: 0.95s"></span>
-                  <span style="height: 75%; animation-delay: 1.05s"></span>
-                  <span style="height: 62%; animation-delay: 1.15s"></span>
+              <div class="bento-media">
+                <div class="duck-bars" aria-hidden="true">
+                  <span style="height: 82%; animation-delay: 0.05s"></span>
+                  <span style="height: 92%; animation-delay: 0.15s"></span>
+                  <span class="is-ducked" style="height: 36%; animation-delay: 0.25s"></span>
+                  <span class="is-ducked" style="height: 28%; animation-delay: 0.35s"></span>
+                  <span class="is-ducked" style="height: 32%; animation-delay: 0.45s"></span>
+                  <span class="is-ducked" style="height: 26%; animation-delay: 0.55s"></span>
+                  <span style="height: 86%; animation-delay: 0.65s"></span>
+                  <span style="height: 68%; animation-delay: 0.75s"></span>
+                  <span class="is-ducked" style="height: 30%; animation-delay: 0.85s"></span>
+                  <span class="is-ducked" style="height: 34%; animation-delay: 0.95s"></span>
+                  <span style="height: 78%; animation-delay: 1.05s"></span>
+                  <span style="height: 60%; animation-delay: 1.15s"></span>
+                </div>
+                <div style="padding: 8px 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between">
+                  <span class="mono-tag">MUSIC BED: 28%</span>
+                  <span class="mono-tag" style="color: var(--accent)">VOICE ACTIVE</span>
                 </div>
               </div>
             </article>
 
-            <article class="bento-card">
-              <div>
-                <h3>Channel Brand Kits</h3>
-                <p>Save your channel handle, brand colors, typography &amp; watermark logo once and apply them to every cut &amp; caption.</p>
-              </div>
-              <span class="ver-pill" style="align-self: flex-start">1-Click Identity</span>
-            </article>
-
-            <article class="bento-card">
-              <div>
-                <h3>Frame-Pinned Notes &amp; Taste</h3>
-                <p>Pin timestamped notes directly onto the preview frame and save pacing/color preferences for future Auto-Edits.</p>
-              </div>
-              <span class="ver-pill" style="align-self: flex-start">Director&apos;s Taste</span>
-            </article>
-
-            <article class="bento-card">
-              <div>
-                <h3>Premiere &amp; Resolve XML Export</h3>
-                <p>Export editable 4K/HD video directly, or download standard FCP7 <code>.xml</code> timelines for Premiere Pro &amp; DaVinci Resolve.</p>
-              </div>
-              <span class="ver-pill" style="align-self: flex-start">NLE Interop</span>
-            </article>
-          </div>
-
-          <div style="margin-top: 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;" class="workflow-steps">
-            <div class="bento-card" style="padding: 16px;">
-              <span class="ver-pill" style="align-self: flex-start; margin-bottom: 6px;">1 · Set Taste</span>
-              <h3 style="font-size: 15px; margin: 0 0 4px;">Brand Kit &amp; Pacing</h3>
-              <p style="font-size: 12.5px; margin: 0;">Pick Tight, Balanced, or Cinematic pacing, color mood &amp; channel typography.</p>
-            </div>
-            <div class="bento-card" style="padding: 16px;">
-              <span class="ver-pill" style="align-self: flex-start; margin-bottom: 6px;">2 · Drop Media</span>
-              <h3 style="font-size: 15px; margin: 0 0 4px;">Raw Camera &amp; Screen</h3>
-              <p style="font-size: 12.5px; margin: 0;">Drop raw footage of any length — everything stays local on your device.</p>
-            </div>
-            <div class="bento-card" style="padding: 16px;">
-              <span class="ver-pill" style="align-self: flex-start; margin-bottom: 6px;">3 · Click Edit</span>
-              <h3 style="font-size: 15px; margin: 0 0 4px;">Zero-Prompt Auto-Edit</h3>
-              <p style="font-size: 12.5px; margin: 0;">Trims dead air (&gt;0.7s), cuts on pauses, grades color &amp; adds Whisper captions.</p>
-            </div>
-            <div class="bento-card" style="padding: 16px;">
-              <span class="ver-pill" style="align-self: flex-start; margin-bottom: 6px;">4 · Pin &amp; Export</span>
-              <h3 style="font-size: 15px; margin: 0 0 4px;">Review &amp; Finish</h3>
-              <p style="font-size: 12.5px; margin: 0;">Pin frame notes for future cuts, export MP4/WebM, or open XML in Premiere/Resolve.</p>
-            </div>
-          </div>
-
-          <div style="margin-top: 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.025); padding: 18px;" aria-label="Before and After Auto-Edit comparison">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
-              <div>
-                <strong style="font-size: 14px;">Interactive Compare: Raw Camera vs CutAura 1-Click Auto-Edit</strong>
-                <div style="font-size: 12px; color: var(--muted);">Drag the slider to compare unedited raw footage against trimmed pacing, cinema color &amp; Hormozi captions.</div>
-              </div>
-              <span class="ver-pill" id="ca-compare-pct">50% Split</span>
-            </div>
-            <div id="ca-compare-box" style="position: relative; height: 220px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #0f1116; user-select: none;">
-              <div style="position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(135deg, #27272a, #18181b); filter: contrast(0.82) saturate(0.72) brightness(0.84);">
-                <div style="text-align: center; padding: 16px;">
-                  <span style="display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.1); font-size: 11px; font-family: var(--mono); margin-bottom: 10px;">RAW FOOTAGE · UNCUT · SILENT PAUSES</span>
-                  <div style="font-size: 18px; font-weight: 600; color: #a1a1aa;">00:00 — 02:14 · Flat Exposure · 28s Dead Air</div>
+            <!-- 6. Channel Brand Kits -->
+            <article class="bento-card bento-span-12 reveal">
+              <div class="brandkit-bento">
+                <div>
+                  <div class="bento-meta">
+                    <span class="bento-num">06 / CONSISTENT IDENTITY</span>
+                    <span class="bento-pill">Lower-Thirds · XML Export</span>
+                  </div>
+                  <h3>Channel Brand Kits</h3>
+                  <p>
+                    Lock in your channel handle, accent palette, caption font, and logo watermark once. Generate
+                    transparent PNG Lower-Thirds and Hook Title Cards directly onto the timeline, or hand off to
+                    Premiere Pro &amp; DaVinci Resolve via FCP7 <code>.xml</code>.
+                  </p>
+                  <div class="kit-selector" role="group" aria-label="Switch Channel Brand Kit preview">
+                    <button type="button" class="kit-btn is-active" data-kit="desi-creator-pro">
+                      <span class="kit-swatch" style="background: #C6FF5E"></span>
+                      Desi Creator Pro
+                    </button>
+                    <button type="button" class="kit-btn" data-kit="hindi-storyteller">
+                      <span class="kit-swatch" style="background: #FFB703"></span>
+                      Hindi Storyteller
+                    </button>
+                    <button type="button" class="kit-btn" data-kit="tech-minimal">
+                      <span class="kit-swatch" style="background: #19F0FF"></span>
+                      Tech &amp; SaaS
+                    </button>
+                    <button type="button" class="kit-btn" data-kit="cinema-film">
+                      <span class="kit-swatch" style="background: #F5B942"></span>
+                      Cinema Film
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <div id="ca-compare-after" style="position: absolute; inset: 0; clip-path: inset(0 0 0 50%); display: grid; place-items: center; background: radial-gradient(circle at 25% 25%, rgba(255,107,61,0.34), transparent 55%), linear-gradient(135deg, #1b1512, #090b10);">
-                <div style="text-align: center; padding: 16px;">
-                  <span style="display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(255,107,61,0.22); border: 1px solid rgba(255,107,61,0.5); color: #ffb199; font-size: 11px; font-family: var(--mono); margin-bottom: 10px;">CUTAURA AUTO-EDIT · 9 CUTS · CINEMA LUT</span>
-                  <div style="font-size: 23px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; color: #fff; text-shadow: 0 3px 14px rgba(0,0,0,0.9);">
-                    ZERO DEAD AIR <span style="color: #19f0ff;">STUDIO CUT</span>
+
+                <div class="kit-preview-card">
+                  <div class="kit-preview-top">
+                    <span class="kit-handle-badge">
+                      <span class="kit-swatch" id="kit-preview-dot" style="background: #C6FF5E"></span>
+                      <span id="kit-preview-handle">@CutAuraCreator</span>
+                    </span>
+                    <span class="mono-tag" id="kit-preview-font">Montserrat Black · Hormozi</span>
+                  </div>
+                  <div class="kit-lower-third" id="kit-preview-lower">
+                    <strong
+                      id="kit-preview-title"
+                      style="display: block; font-family: var(--font-display); font-size: 20px; letter-spacing: -0.02em"
+                    >
+                      ZERO DEAD AIR CUT
+                    </strong>
+                    <span class="mono-tag" id="kit-preview-sub">Lower-Third &amp; Hook Card · 860×190 PNG</span>
                   </div>
                 </div>
               </div>
-              <div id="ca-compare-divider" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #ff6b3d; box-shadow: 0 0 12px rgba(255,107,61,0.8); pointer-events: none;"></div>
-              <input id="ca-compare-range" type="range" min="5" max="95" value="50" aria-label="Before and after comparison slider" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0;" />
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4 — CAPTION SHOWCASE -->
+      <section class="band" id="captions" aria-labelledby="captions-heading">
+        <div class="wrap">
+          <div class="section-index">[ 02 / CREATOR CAPTIONS ]</div>
+          <div class="band-header">
+            <h2 id="captions-heading">Every word deserves attention.</h2>
+            <p>
+              High-retention styles powered by AiFreeCaption with bundled offline fonts—switch styles below to
+              preview live keyword animation.
+            </p>
+          </div>
+
+          <div class="caption-stage-grid reveal">
+            <div class="caption-selector-list" role="group" aria-label="Select caption style">
+              <button type="button" class="caption-style-btn is-active" data-cap="hormozi" aria-pressed="true">
+                <img src="./assets/caption-previews/hormozi-0.webp" alt="Hormozi caption preview" loading="lazy" />
+                <div>
+                  <strong>Hormozi</strong>
+                  <span>Montserrat Black · Cyan Pop</span>
+                </div>
+                <span class="mono-tag">01</span>
+              </button>
+
+              <button type="button" class="caption-style-btn" data-cap="mrbeast" aria-pressed="false">
+                <img src="./assets/caption-previews/mrbeast-0.webp" alt="MrBeast caption preview" loading="lazy" />
+                <div>
+                  <strong>MrBeast</strong>
+                  <span>Anton · Heavy Stroke</span>
+                </div>
+                <span class="mono-tag">02</span>
+              </button>
+
+              <button type="button" class="caption-style-btn" data-cap="devanagari-bold" aria-pressed="false">
+                <img
+                  src="./assets/caption-previews/devanagari-bold-0.webp"
+                  alt="Hindi Devanagari caption preview"
+                  loading="lazy"
+                />
+                <div>
+                  <strong>Hindi</strong>
+                  <span>Poppins Black · Devanagari</span>
+                </div>
+                <span class="mono-tag">03</span>
+              </button>
+
+              <button type="button" class="caption-style-btn" data-cap="karaoke" aria-pressed="false">
+                <img src="./assets/caption-previews/karaoke-0.webp" alt="Karaoke caption preview" loading="lazy" />
+                <div>
+                  <strong>Karaoke</strong>
+                  <span>Rose Sweep · Word Sync</span>
+                </div>
+                <span class="mono-tag">04</span>
+              </button>
+
+              <button type="button" class="caption-style-btn" data-cap="boxed" aria-pressed="false">
+                <img src="./assets/caption-previews/boxed-0.webp" alt="Boxed caption preview" loading="lazy" />
+                <div>
+                  <strong>Boxed</strong>
+                  <span>High-Contrast Pill</span>
+                </div>
+                <span class="mono-tag">05</span>
+              </button>
+
+              <button type="button" class="caption-style-btn" data-cap="neon" aria-pressed="false">
+                <img src="./assets/caption-previews/neon-0.webp" alt="Neon Glow caption preview" loading="lazy" />
+                <div>
+                  <strong>Neon Glow</strong>
+                  <span>Righteous · Electric</span>
+                </div>
+                <span class="mono-tag">06</span>
+              </button>
+            </div>
+
+            <div class="caption-monitor">
+              <div class="caption-live-frame">
+                <img
+                  class="caption-bg"
+                  src="./assets/sample-portrait.png"
+                  alt="Creator portrait frame for live caption preview"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="caption-live-words" id="cap-live-words" aria-live="polite"></div>
+              </div>
+
+              <div class="caption-monitor-bar">
+                <div class="caption-raw-preview">
+                  <img
+                    id="cap-active-thumb"
+                    src="./assets/caption-previews/hormozi-0.webp"
+                    alt="Selected caption engine render"
+                  />
+                  <div>
+                    <strong id="cap-active-name" style="display: block; font-family: var(--font-display)">
+                      Hormozi Punch
+                    </strong>
+                    <span class="mono-tag" id="cap-active-meta">
+                      Montserrat Black · #19F0FF Keyword Pop · Uppercase
+                    </span>
+                  </div>
+                </div>
+                <a class="btn btn-primary" href="./editor.html">Try 13+ Styles in Studio →</a>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="runtime" class="section" style="padding-top: 10px">
+      <!-- SECTION 5 — RAW VS EDITED -->
+      <section class="band" id="compare" aria-labelledby="compare-heading">
         <div class="wrap">
-          <div class="sec-head">
-            <div class="kicker">Browser vs Desktop Runtime</div>
-            <h2>What Runs in Browser vs Offline Desktop Installer</h2>
+          <div class="section-index">[ 03 / BEFORE &amp; AFTER ]</div>
+          <div class="band-header">
+            <h2 id="compare-heading">Raw footage to finished cut.</h2>
             <p>
-              Everything is local-first. Here is what runs immediately in the browser vs what gets extra speed and full offline caching inside the Mac &amp; Windows desktop installers.
+              Drag the slider across the frame to compare flat, uncut camera footage against CutAura&apos;s
+              one-click Auto-Edit output.
             </p>
           </div>
 
-          <div class="matrix-card">
-            <table class="matrix">
+          <div class="compare-shell reveal">
+            <div class="compare-header">
+              <div>
+                <strong style="font-family: var(--font-display); font-size: 16px">
+                  Raw Camera vs CutAura Auto-Edit
+                </strong>
+                <div class="mono-tag">DEAD AIR TRIMMED · ADAPTIVE LUT · HORMOZI CAPTIONS · BRAND BADGE</div>
+              </div>
+              <span class="nav-brand-badge" id="ca-compare-pct">50% SPLIT</span>
+            </div>
+
+            <div class="compare-stage">
+              <div class="compare-layer is-raw">
+                <img
+                  src="./assets/sample-portrait.png"
+                  alt="Uncut raw camera footage before CutAura processing"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="compare-tag raw">RAW · 02:14 · 28s DEAD AIR · FLAT LOG</span>
+              </div>
+
+              <div class="compare-layer is-edited" id="ca-compare-after">
+                <img
+                  src="./assets/sample-portrait.png"
+                  alt="Edited CutAura footage with color grade and captions"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="compare-tag edited">CUTAURA · 9 BEAT CUTS · -14 LUFS</span>
+                <div class="compare-caption-demo">ZERO DEAD AIR <span>STUDIO CUT</span></div>
+              </div>
+
+              <div class="compare-divider" id="ca-compare-divider">
+                <div class="compare-knob" aria-hidden="true">⇄</div>
+              </div>
+
+              <input
+                id="ca-compare-range"
+                class="compare-range"
+                type="range"
+                min="4"
+                max="96"
+                value="50"
+                aria-label="Drag to compare raw footage and CutAura edited output"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6 — WORKFLOW -->
+      <section class="band" id="workflow" aria-labelledby="workflow-heading">
+        <div class="wrap">
+          <div class="section-index">[ 04 / WORKFLOW ]</div>
+          <div class="band-header">
+            <h2 id="workflow-heading">Your creative process. Simplified.</h2>
+            <p>
+              From unedited camera dump to export-ready cut in four deterministic local steps.
+            </p>
+          </div>
+
+          <div class="workflow-grid">
+            <article class="workflow-step reveal">
+              <div class="workflow-num">01</div>
+              <div>
+                <h3>Set your creative preferences.</h3>
+                <p>
+                  Choose Tight, Balanced, or Cinematic pacing, color mood, dead-air threshold, and your active
+                  Channel Brand Kit.
+                </p>
+              </div>
+            </article>
+
+            <article class="workflow-step reveal">
+              <div class="workflow-num">02</div>
+              <div>
+                <h3>Import your footage.</h3>
+                <p>
+                  Drop raw camera clips, screen captures, voiceovers, and music directly from your disk. Nothing
+                  is uploaded to any server.
+                </p>
+              </div>
+            </article>
+
+            <article class="workflow-step reveal">
+              <div class="workflow-num">03</div>
+              <div>
+                <h3>Generate your AI edit.</h3>
+                <p>
+                  Run zero-prompt Auto-Edit to trim silence, cut on vocal cadence, add transitions and motion
+                  keyframes, and sync Whisper captions.
+                </p>
+              </div>
+            </article>
+
+            <article class="workflow-step reveal">
+              <div class="workflow-num">04</div>
+              <div>
+                <h3>Review and export.</h3>
+                <p>
+                  Pin spatial notes directly onto frames, export up to 4K MP4/WebM via WebCodecs, or download FCP7
+                  <code>.xml</code> for Premiere &amp; Resolve.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7 — PLATFORM DOWNLOADS -->
+      <section class="band" id="downloads" aria-labelledby="downloads-heading">
+        <span id="download" aria-hidden="true"></span>
+        <div class="wrap">
+          <div class="section-index">[ 05 / DESKTOP &amp; WEB ]</div>
+          <div class="band-header">
+            <h2 id="downloads-heading">Built for your hardware.</h2>
+            <p>
+              Download native Electron offline packages from GitHub Releases, build locally from source, or open
+              the Web Studio directly in your browser.
+            </p>
+          </div>
+
+          <div class="downloads-grid">
+            <!-- Windows 10/11 -->
+            <article class="download-card reveal">
+              <div>
+                <div class="download-head">
+                  <div class="download-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3 5.5L10.5 4.4V11.5H3V5.5ZM11.5 4.25L21 3V11.5H11.5V4.25ZM3 12.5H10.5V19.6L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.75V12.5Z" />
+                    </svg>
+                  </div>
+                  <span class="bento-pill">x64 · arm64</span>
+                </div>
+                <h3>Windows 10/11</h3>
+                <p>NSIS Setup installer &amp; zero-install Portable <code>.exe</code> with offline WASM/ONNX bundle.</p>
+              </div>
+
+              <ul class="download-specs">
+                <li>Windows 10 &amp; Windows 11 (x64 / ARM64)</li>
+                <li>COOP/COEP multi-threaded AI workers</li>
+                <li>WebCodecs MP4/WebM hardware export</li>
+              </ul>
+
+              <div style="display: grid; gap: 10px">
+                <div class="cmd-row">
+                  <span>$ npm run build:win</span>
+                  <button type="button" class="copy-cmd-btn" data-copy-cmd="npm run build:win">Copy</button>
+                </div>
+                <a
+                  class="btn btn-secondary"
+                  href="https://github.com/Analoggeek/AiFreeVideoEditor/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub Releases (.exe) →
+                </a>
+              </div>
+            </article>
+
+            <!-- macOS Intel -->
+            <article class="download-card reveal">
+              <div>
+                <div class="download-head">
+                  <div class="download-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M16.4 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.5-1-2.5-3.6ZM14.3 6.3c.6-.7 1-1.7.9-2.8-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.1Z" />
+                    </svg>
+                  </div>
+                  <span class="bento-pill">x86_64 · DMG / ZIP</span>
+                </div>
+                <h3>macOS Intel</h3>
+                <p>Dedicated Intel x64 <code>.dmg</code> &amp; <code>.zip</code> build with zero Rosetta overhead.</p>
+              </div>
+
+              <ul class="download-specs">
+                <li>Intel Core / Xeon Macs (macOS 12+)</li>
+                <li>SIMD-accelerated WASM &amp; ONNX runtime</li>
+                <li>Atomic project vault in Documents</li>
+              </ul>
+
+              <div style="display: grid; gap: 10px">
+                <div class="cmd-row">
+                  <span>$ npm run build:mac:intel</span>
+                  <button type="button" class="copy-cmd-btn" data-copy-cmd="npm run build:mac:intel">Copy</button>
+                </div>
+                <a
+                  class="btn btn-secondary"
+                  href="https://github.com/Analoggeek/AiFreeVideoEditor/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub Releases (Intel) →
+                </a>
+              </div>
+            </article>
+
+            <!-- macOS Apple Silicon -->
+            <article class="download-card is-featured reveal">
+              <div>
+                <div class="download-head">
+                  <div class="download-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M16.4 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.5-1-2.5-3.6ZM14.3 6.3c.6-.7 1-1.7.9-2.8-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.1Z" />
+                    </svg>
+                  </div>
+                  <span class="nav-brand-badge">M1–M4 · UNIVERSAL</span>
+                </div>
+                <h3>macOS Apple Silicon</h3>
+                <p>Native <code>arm64</code> &amp; Universal <code>.dmg</code> built for M1, M2, M3 &amp; M4 GPUs.</p>
+              </div>
+
+              <ul class="download-specs">
+                <li>Native Apple Silicon arm64 + Universal</li>
+                <li>WebGPU Metal &amp; multi-threaded WASM</li>
+                <li>Bundled MediaPipe, MI-GAN &amp; FFmpeg</li>
+              </ul>
+
+              <div style="display: grid; gap: 10px">
+                <div class="cmd-row">
+                  <span>$ npm run build:mac</span>
+                  <button type="button" class="copy-cmd-btn" data-copy-cmd="npm run build:mac">Copy</button>
+                </div>
+                <a
+                  class="btn btn-primary"
+                  href="https://github.com/Analoggeek/AiFreeVideoEditor/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub Releases (Apple Silicon) →
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <div class="web-studio-banner reveal">
+            <div>
+              <span class="mono-tag" style="color: var(--accent)">ZERO INSTALL · INSTANT ACCESS</span>
+              <h3 style="margin: 4px 0 4px; font-family: var(--font-display); font-size: 22px">
+                Launch Web Studio directly in your browser
+              </h3>
+              <p style="margin: 0; color: var(--muted); font-size: 14.5px">
+                Runs locally in Chrome, Brave, Edge, and Safari with IndexedDB caching and PWA install support.
+              </p>
+            </div>
+            <a class="btn btn-primary btn-lg" href="./editor.html">Launch Web Studio →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8 — WEB VS DESKTOP -->
+      <section class="band" id="runtime" aria-labelledby="runtime-heading">
+        <div class="wrap">
+          <div class="section-index">[ 06 / RUNTIME ARCHITECTURE ]</div>
+          <div class="band-header">
+            <h2 id="runtime-heading">Web Studio vs Desktop App.</h2>
+            <p>
+              Both runtimes process your footage locally. Here is how WebCodecs, Whisper ONNX, caching, and
+              offline runtimes behave across browser and desktop.
+            </p>
+          </div>
+
+          <div class="comparison-table-wrap reveal">
+            <table class="spec-table">
               <thead>
                 <tr>
-                  <th>Feature</th>
+                  <th>Capability</th>
                   <th>Web Studio (Browser)</th>
-                  <th>Offline Desktop Installer (Mac &amp; Windows)</th>
+                  <th>Desktop App (Windows &amp; macOS)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Timeline, Cuts, Transitions, Animations &amp; Color Grade</strong></td>
-                  <td>✅ Instant (100% local)</td>
-                  <td>✅ Instant (100% offline)</td>
+                  <td>WebCodecs Export (720p–4K)</td>
+                  <td>
+                    Hardware-accelerated <code>VideoEncoder</code> MP4/MOV/WebM export with automatic
+                    <code>MediaRecorder</code> fallback when browser codecs differ.
+                  </td>
+                  <td>
+                    Full Chromium/Electron WebCodecs <code>H.264</code>, <code>VP9</code>, and <code>VP8</code>
+                    export with consistent codec availability.
+                  </td>
                 </tr>
                 <tr>
-                  <td><strong>One-Click Smart Auto-Edit (Cuts + Transitions + Color + Motion)</strong></td>
-                  <td>✅ Works in Chrome, Brave, Safari &amp; Edge</td>
-                  <td>✅ Instant + bundled local assets</td>
+                  <td>Whisper ONNX Auto-Captions</td>
+                  <td>
+                    Runs <code>whisper-small</code> q8 ONNX inside a browser WASM worker. Model weights download
+                    once from configured model hosts and cache locally.
+                  </td>
+                  <td>
+                    Enables COOP/COEP cross-origin isolation for multi-threaded <code>SharedArrayBuffer</code> WASM
+                    speed plus persistent local disk caching.
+                  </td>
                 </tr>
                 <tr>
-                  <td><strong>AI Auto-Captions (Whisper ONNX + Hindi/English)</strong></td>
-                  <td>🌐 Downloads model once via internet (~150 MB), then caches locally</td>
-                  <td>✅ Single- &amp; multi-threaded WASM + COOP/COEP + local disk cache</td>
+                  <td>Local Caching &amp; Vault</td>
+                  <td>
+                    Stores timelines, assets, and cached AI weights inside browser <code>IndexedDB</code> and
+                    <code>CacheStorage</code> (installable as a PWA).
+                  </td>
+                  <td>
+                    Atomic native project vault at <code>~/Documents/CutAura Studio</code> via
+                    <code>electron/offline-storage.cjs</code> for large multi-project libraries.
+                  </td>
                 </tr>
                 <tr>
-                  <td><strong>AI Voiceover (Kokoro / Piper), Vocal Remover &amp; MI-GAN Repair</strong></td>
-                  <td>🌐 Downloads ONNX weights on first click (needs internet once)</td>
-                  <td>✅ Full multi-threaded SharedArrayBuffer + faster WebGPU</td>
-                </tr>
-                <tr>
-                  <td><strong>4K MP4 / WebM Export &amp; Project Saving</strong></td>
-                  <td>✅ WebCodecs + IndexedDB</td>
-                  <td>✅ WebCodecs + Native Disk Project Vault (<code>~/Documents/CutAura Studio</code>)</td>
+                  <td>Offline Processing &amp; Runtimes</td>
+                  <td>
+                    Core timeline, Smart Auto-Edit, color grading, speed ramps, and cached models work offline
+                    after initial asset load.
+                  </td>
+                  <td>
+                    Pre-bundles core WASM/ONNX runtimes (MediaPipe Vision, MI-GAN Repair, OpenCV.js, Vocal Remover,
+                    FFmpeg Core, Libav WebCodecs) directly inside the app.
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -715,257 +1020,174 @@
         </div>
       </section>
 
-      <section id="download" class="section" style="padding-top: 10px">
+      <!-- SECTION 9 — FAQ -->
+      <section class="band" id="faq" aria-labelledby="faq-heading">
         <div class="wrap">
-          <div class="sec-head">
-            <div class="kicker">Desktop Offline Installers</div>
-            <h2>macOS (Intel x64 &amp; Apple Silicon) &amp; Windows</h2>
-            <p>
-              Native Electron desktop packages with COOP/COEP multi-threaded acceleration, bundled WASM/ONNX runtimes, and native local project folders.
-            </p>
+          <div class="section-index">[ 07 / QUESTIONS ]</div>
+          <div class="band-header">
+            <h2 id="faq-heading">Technical FAQ.</h2>
+            <p>Clear, verified answers about privacy, offline execution, Hindi captions, and 4K export.</p>
           </div>
 
-          <div class="dl-shell">
-            <div class="os-tab-list" role="tablist">
-              <button type="button" class="os-tab is-active" data-os="mac-universal">
-                <strong> macOS Universal (.dmg)</strong>
-                <span>Intel x64 + Apple Silicon arm64</span>
+          <div class="faq-list reveal">
+            <div class="faq-item" data-open="true">
+              <button type="button" class="faq-trigger" aria-expanded="true">
+                <span>Is CutAura free?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
               </button>
-              <button type="button" class="os-tab" data-os="mac-intel">
-                <strong> macOS Intel Processor (.dmg)</strong>
-                <span>Dedicated x86_64 Intel Macs</span>
-              </button>
-              <button type="button" class="os-tab" data-os="windows">
-                <strong>⊞ Windows 10 / 11 (.exe)</strong>
-                <span>NSIS Setup + Portable</span>
-              </button>
-              <button type="button" class="os-tab" data-os="web">
-                <strong>🌐 Instant Web Studio</strong>
-                <span>Run now in your browser</span>
-              </button>
+              <div class="faq-panel">
+                <div class="faq-panel-inner">
+                  <p>
+                    Yes. Both the Web Studio and Desktop builds are completely free to use, with no subscriptions,
+                    credit packs, or forced watermarks. The full source code is published on GitHub under the MIT
+                    License.
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div class="os-detail">
-              <div>
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px">
-                  <h3 id="os-title" style="margin: 0; font-size: 22px">macOS Universal Offline Installer</h3>
-                  <span class="ver-pill" id="os-badge">Intel + M1–M4</span>
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Does it upload videos to cloud servers?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel">
+                <div class="faq-panel-inner">
+                  <p>
+                    No. Your raw video, audio tracks, timelines, and exports are processed locally on your machine.
+                    When you first trigger optional downloadable AI models (such as Whisper ONNX, Kokoro TTS, or AI
+                    music), the app requests those model files from configured model hosts and caches them locally.
+                  </p>
                 </div>
-                <p id="os-desc" style="margin: 0 0 18px; color: var(--muted); font-size: 14.5px; line-height: 1.6">
-                  Single offline DMG &amp; ZIP containing both native Intel (x86_64) and Apple Silicon (arm64) binaries plus bundled WASM/ONNX AI runtimes.
-                </p>
-                <ul class="checklist" id="os-checks">
-                  <li>Intel Core i5/i7/i9/Xeon &amp; Apple Silicon M1–M4</li>
-                  <li>Multi-threaded ONNX / FFmpeg WASM enabled</li>
-                  <li>Atomic project vault in ~/Documents/CutAura Studio</li>
-                  <li>Hardware-accelerated WebCodecs 4K H.264 export</li>
-                </ul>
               </div>
+            </div>
 
-              <div style="display: flex; flex-direction: column; gap: 12px">
-                <div class="cmd-box">
-                  <span id="os-cmd">$ npm run build:mac</span>
-                  <button type="button" class="copy-btn" id="os-copy-btn" data-copy="npm run build:mac">Copy Command</button>
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Does it work offline?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel">
+                <div class="faq-panel-inner">
+                  <p>
+                    Yes. Timeline editing, Smart Auto-Edit, speed curves, color grading, audio ducking, and WebCodecs
+                    export work offline once loaded. The Electron desktop installers additionally pre-bundle MediaPipe
+                    Vision, MI-GAN Repair, OpenCV.js, Vocal Remover, FFmpeg Core, and Libav WebCodecs runtimes.
+                  </p>
                 </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 10px">
-                  <a class="btn btn-ember" href="https://github.com/Analoggeek/AiFreeVideoEditor/releases" target="_blank" rel="noreferrer">⬇ GitHub Releases</a>
-                  <a class="btn btn-outline" href="./editor.html">Launch Web Studio →</a>
+              </div>
+            </div>
+
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Does it support Hindi captions?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel">
+                <div class="faq-panel-inner">
+                  <p>
+                    Yes. Automatic captions use multilingual Whisper small q8 ONNX with Hindi (<code>hi</code>)
+                    recognition alongside English and 15+ languages, paired with our bundled offline
+                    <code>Poppins Black</code> Devanagari Bold preset.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Does it support 4K export?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel">
+                <div class="faq-panel-inner">
+                  <p>
+                    Yes. Export settings include 720p, 1080p, 2K (1440p), and 4K (2160p) across MP4 (H.264), MOV
+                    (H.264), and WebM (VP9/VP8) via hardware-accelerated WebCodecs <code>VideoEncoder</code> (or
+                    <code>MediaRecorder</code> fallback), subject to your browser and GPU capabilities.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Which operating systems are supported?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel">
+                <div class="faq-panel-inner">
+                  <p>
+                    Web Studio works in modern Chromium browsers (Chrome, Brave, Edge), Safari, and Firefox on
+                    Windows, macOS, Linux, and ChromeOS. Native Desktop builds target Windows 10/11 (x64 &amp; arm64),
+                    macOS Intel (x86_64), and macOS Apple Silicon (M1–M4 / Universal), with Linux AppImage targets
+                    also configured.
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </section>
-    </main>
 
-    <footer>
-      <div class="wrap footer-row">
-        <div style="display: flex; align-items: center; gap: 12px">
-          <img src="./icons/cutaura-logo.png" onerror="this.onerror=null;this.src='./public/icons/cutaura-logo.png';" alt="CutAura Studio" style="width: 30px; height: 30px; border-radius: 8px" />
-          <div>
-            <strong style="color: #f5f5f4">CutAura Studio</strong>
-            <div style="font-size: 12px">Local-First AI Video Editor · MIT License</div>
+      <!-- SECTION 10 — FINAL CTA -->
+      <section class="final-cta" aria-labelledby="final-cta-heading">
+        <div class="wrap">
+          <div class="section-index" style="justify-content: center">[ READY ON YOUR DEVICE ]</div>
+          <h2 id="final-cta-heading">
+            Your footage has potential.<br />
+            <span>Give it a new perspective.</span>
+          </h2>
+          <div class="final-cta-actions">
+            <a class="btn btn-primary btn-lg" href="./editor.html">Launch Studio →</a>
+            <a class="btn btn-secondary btn-lg" href="#downloads">Download Desktop App</a>
           </div>
         </div>
+      </section>
+    </main>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 18px">
-          <a href="./editor.html">Web Studio</a>
-          <a href="#captions">Caption Styles</a>
-          <a href="#download">Mac Intel &amp; Silicon</a>
-          <a href="#download">Windows EXE</a>
-          <a href="https://github.com/Analoggeek/AiFreeVideoEditor" target="_blank" rel="noreferrer">GitHub Repo</a>
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <img src="./icons/cutaura-logo.svg" alt="CutAura Studio logo" />
+            <div>
+              <strong style="display: block; color: var(--text); font-family: var(--font-display)">
+                CutAura Studio
+              </strong>
+              <span>Local-First AI Video Editor</span>
+            </div>
+          </div>
+
+          <nav class="footer-links" aria-label="Footer navigation">
+            <a href="#product">Product</a>
+            <a href="#downloads">Downloads</a>
+            <a href="https://github.com/Analoggeek/AiFreeVideoEditor" target="_blank" rel="noreferrer">GitHub</a>
+            <a
+              href="https://github.com/Analoggeek/AiFreeVideoEditor#readme"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Documentation
+            </a>
+            <a
+              href="https://github.com/Analoggeek/AiFreeVideoEditor/blob/main/LICENSE"
+              target="_blank"
+              rel="noreferrer"
+            >
+              License (MIT)
+            </a>
+          </nav>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 CutAura Studio Contributors. Released under the MIT License.</span>
+          <span>WEBCODECS · WEBGPU · ONNX RUNTIME · ZERO CLOUD UPLOADS</span>
         </div>
       </div>
     </footer>
 
-    <script>
-      (function () {
-        const modes = {
-          auto: {
-            badge: "Universal Auto-Edit",
-            summary: "Auto-cuts dead air, adds transitions, zoom & cinema color",
-            caption: "RAW FOOTAGE → CUTS · TRANSITIONS · AUTO COLOR",
-            inspector: "Auto-Edit Output Plan",
-            m1: ["Pacing & Transitions", "Smart Beat Cuts + Fade / Zoom / Wipe"],
-            m2: ["Motion & Color", "Dynamic Ken Burns + Auto LUT"],
-            m3: ["Captions & Audio", "Whisper ONNX + -14 LUFS Ducking"],
-            img: "./assets/sample-portrait.png",
-            fallback: "./public/assets/sample-portrait.png",
-          },
-          captions: {
-            badge: "AiFreeCaption Styles",
-            summary: "13+ viral styles including Hormozi, MrBeast & Hindi Bold",
-            caption: "THIS CHANGES EVERYTHING · आज हम सीखेंगे",
-            inspector: "Caption Style Engine",
-            m1: ["Fonts Bundled", "Anton, Montserrat Black, Poppins Black"],
-            m2: ["Speech Model", "Whisper Small Timestamped (ONNX)"],
-            m3: ["Languages", "Hindi, English, 15+ Auto-Detect"],
-            img: "./assets/caption-previews/hormozi-0.webp",
-            fallback: "./public/assets/caption-previews/hormozi-0.webp",
-          },
-          speed: {
-            badge: "Bezier Speed Ramp",
-            summary: "Hero, Bullet & Montage curves with audio pitch preserved",
-            caption: "HERO RAMP · 0.35× SLOW-MO → 4.0× BURST",
-            inspector: "Non-Linear Speed Curve",
-            m1: ["Curve Preset", "Hero Ramp (Bezier Smooth)"],
-            m2: ["Rate Range", "0.2× Slow-Mo to 8.0× Fast"],
-            m3: ["Audio Pitch", "Auto-Preserved"],
-            img: "./assets/effects/previews/cinematic-depth-hover.png",
-            fallback: "./public/assets/effects/previews/cinematic-depth-hover.png",
-          },
-          audio: {
-            badge: "Pro Audio Suite",
-            summary: "1-click music ducking + Podcast/Cinema EQ & -14 LUFS",
-            caption: "VOICE ACTIVE → MUSIC AUTO-DUCKED -12 dB",
-            inspector: "Audio Master & Ducking",
-            m1: ["Auto-Ducking", "Music -12 dB under Speech"],
-            m2: ["EQ Profile", "Podcast & Cinema Clarity"],
-            m3: ["Loudness", "-14 LUFS Broadcast Target"],
-            img: "./assets/smart/ai-music-card-bg.webp",
-            fallback: "./public/assets/smart/ai-music-card-bg.webp",
-          },
-        };
-
-        document.querySelectorAll(".deck-tab").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            document.querySelectorAll(".deck-tab").forEach((b) => b.classList.remove("is-active"));
-            btn.classList.add("is-active");
-            const d = modes[btn.dataset.mode];
-            if (!d) return;
-            document.getElementById("sc-badge").textContent = d.badge;
-            document.getElementById("sc-summary").textContent = d.summary;
-            document.getElementById("sc-caption").textContent = d.caption;
-            document.getElementById("sc-inspector-title").textContent = d.inspector;
-            document.getElementById("sc-m1-label").textContent = d.m1[0];
-            document.getElementById("sc-m1-val").textContent = d.m1[1];
-            document.getElementById("sc-m2-label").textContent = d.m2[0];
-            document.getElementById("sc-m2-val").textContent = d.m2[1];
-            document.getElementById("sc-m3-label").textContent = d.m3[0];
-            document.getElementById("sc-m3-val").textContent = d.m3[1];
-            const imgEl = document.getElementById("sc-img");
-            imgEl.onerror = function () { this.onerror = null; this.src = d.fallback; };
-            imgEl.src = d.img;
-          });
-        });
-
-        document.querySelectorAll(".cap-card").forEach((card) => {
-          card.addEventListener("click", () => {
-            document.querySelectorAll(".cap-card").forEach((c) => c.classList.remove("is-active"));
-            card.classList.add("is-active");
-          });
-        });
-
-        const osData = {
-          "mac-universal": {
-            title: "macOS Universal Offline Installer",
-            badge: "Intel x64 + M1–M4",
-            desc: "Single offline DMG & ZIP containing both native Intel (x86_64) and Apple Silicon (arm64) binaries plus bundled WASM/ONNX AI runtimes.",
-            checks: [
-              "Intel Core i5/i7/i9/Xeon & Apple Silicon M1–M4",
-              "Multi-threaded ONNX / FFmpeg WASM enabled",
-              "Atomic project vault in ~/Documents/CutAura Studio",
-              "Hardware-accelerated WebCodecs 4K H.264 export",
-            ],
-            cmd: "npm run build:mac",
-          },
-          "mac-intel": {
-            title: "macOS Intel Processor Edition (x64)",
-            badge: "x86_64 Intel",
-            desc: "Dedicated, smaller single-architecture DMG & ZIP build tailored specifically for Intel-based MacBook Pro, iMac, and Mac Pro machines.",
-            checks: [
-              "Optimized x86_64 Electron + SIMD WASM runtime",
-              "Supports Intel UHD / Iris / AMD Radeon GPUs",
-              "Zero Rosetta translation overhead",
-              "macOS 12 Monterey or newer",
-            ],
-            cmd: "npm run build:mac:intel",
-          },
-          windows: {
-            title: "Windows Offline Installer & Portable (.exe)",
-            badge: "Windows 10 / 11",
-            desc: "Complete offline NSIS installer (custom install path & shortcuts) plus a zero-install Portable .exe for x64 and ARM64 Windows PCs.",
-            checks: [
-              "64-bit x64 & ARM64 Windows builds",
-              "Cross-platform atomic project storage",
-              "DirectX/Vulkan WebGPU & H.264 MP4 export",
-              "100% offline editing with zero telemetry",
-            ],
-            cmd: "npm run build:win",
-          },
-          web: {
-            title: "Instant Browser WebGPU Studio",
-            badge: "Zero Install",
-            desc: "Run CutAura Studio directly in Chrome, Brave, Edge, or Safari with local IndexedDB storage and WebCodecs export.",
-            checks: [
-              "No installer required — opens in 1 click",
-              "Local-only processing inside browser workers",
-              "Installable as an offline-capable PWA",
-              "Works on macOS, Windows, Linux & ChromeOS",
-            ],
-            cmd: "npm install --ignore-scripts && npm run dev",
-          },
-        };
-
-        document.querySelectorAll(".os-tab").forEach((tab) => {
-          tab.addEventListener("click", () => {
-            document.querySelectorAll(".os-tab").forEach((t) => t.classList.remove("is-active"));
-            tab.classList.add("is-active");
-            const d = osData[tab.dataset.os];
-            if (!d) return;
-            document.getElementById("os-title").textContent = d.title;
-            document.getElementById("os-badge").textContent = d.badge;
-            document.getElementById("os-desc").textContent = d.desc;
-            document.getElementById("os-cmd").textContent = "$ " + d.cmd;
-            document.getElementById("os-copy-btn").dataset.copy = d.cmd;
-            document.getElementById("os-checks").innerHTML = d.checks.map((c) => `<li>${c}</li>`).join("");
-          });
-        });
-
-        document.querySelectorAll("[data-copy]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            try {
-              await navigator.clipboard.writeText(btn.dataset.copy);
-              const prev = btn.textContent;
-              btn.textContent = "Copied!";
-              setTimeout(() => { btn.textContent = prev; }, 1600);
-            } catch {}
-          });
-        });
-
-        const compareRange = document.getElementById("ca-compare-range");
-        const compareAfter = document.getElementById("ca-compare-after");
-        const compareDivider = document.getElementById("ca-compare-divider");
-        const comparePct = document.getElementById("ca-compare-pct");
-        if (compareRange && compareAfter && compareDivider) {
-          compareRange.addEventListener("input", () => {
-            const val = Number(compareRange.value) || 50;
-            compareAfter.style.clipPath = `inset(0 0 0 ${val}%)`;
-            compareDivider.style.left = `${val}%`;
-            if (comparePct) comparePct.textContent = `${val}% Split`;
-          });
-        }
-      })();
-    </script>
+    <script type="module" src="/src/landing/landing.js"></script>
   </body>
 </html>
