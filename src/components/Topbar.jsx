@@ -285,7 +285,7 @@ export function Topbar({
         <IconButton label={t("collapseSidebar")} active={compactRail} onClick={() => setCompactRail((v) => !v)}>
           <SlidersHorizontal size={19} />
         </IconButton>
-        <div>
+        <div className="project-meta">
           <div className="project-title-row">
             <div className="project-title" title={completeProject?.name || t("projectTitle")}>{completeProject?.name || t("projectTitle")}</div>
             <nav className="editor-main-menu" role="menubar" aria-label={t("desktopMenuBar")} onKeyDown={event => {
@@ -397,13 +397,13 @@ export function Topbar({
       </div>
 
       <div className="topbar-center">
-        <button className="ghost-action" type="button" title={`${t("undo")} · ${shortcutModifier}+Z`} onClick={(event) => { undo(); releasePointerActivatedFocus(event); }}>
+        <button className="ghost-action topbar-history-btn" type="button" aria-label={t("undo")} title={`${t("undo")} · ${shortcutModifier}+Z`} onClick={(event) => { undo(); releasePointerActivatedFocus(event); }}>
           <ArrowCounterClockwise size={16} />
-          {t("undo")}
+          <span className="topbar-history-label">{t("undo")}</span>
         </button>
-        <button className="ghost-action" type="button" title={`${t("redo")} · ${shortcutModifier}+Shift+Z`} onClick={(event) => { redo(); releasePointerActivatedFocus(event); }}>
+        <button className="ghost-action topbar-history-btn" type="button" aria-label={t("redo")} title={`${t("redo")} · ${shortcutModifier}+Shift+Z`} onClick={(event) => { redo(); releasePointerActivatedFocus(event); }}>
           <ArrowClockwise size={16} />
-          {t("redo")}
+          <span className="topbar-history-label">{t("redo")}</span>
         </button>
         <span className="divider" />
         <div className="menu-anchor" ref={ratioAnchorRef}>
@@ -540,7 +540,7 @@ export function Topbar({
             <XLogo size={19} weight="fill" aria-hidden="true" />
           </a>
         </nav>
-        <button className="preview-button" type="button" title={`${t("shortcutPlayPause")} · Space`} onClick={(event) => { handlePlayToggle(); releasePointerActivatedFocus(event); }}>
+        <button className="preview-button topbar-preview-btn" type="button" title={`${t("shortcutPlayPause")} · Space`} onClick={(event) => { handlePlayToggle(); releasePointerActivatedFocus(event); }}>
           {isPlaying ? <Pause size={16} weight="fill" /> : <Play size={16} weight="fill" />}
           <span>{t("preview")}</span>
         </button>

@@ -87,7 +87,7 @@ body,
 .app-shell {
   --timeline-panel-height: clamp(205px, 30dvh, 310px) !important;
   display: grid !important;
-  grid-template-rows: 50px minmax(220px, 1fr) var(--timeline-panel-height) !important;
+  grid-template-rows: 52px minmax(220px, 1fr) var(--timeline-panel-height) !important;
   width: 100vw !important;
   max-width: 100vw !important;
   min-width: 0 !important;
@@ -99,7 +99,7 @@ body,
 
 .editor-grid {
   display: grid !important;
-  grid-template-columns: 72px minmax(210px, 0.72fr) minmax(300px, 1.48fr) minmax(240px, 0.8fr) !important;
+  grid-template-columns: 78px minmax(210px, 0.72fr) minmax(300px, 1.48fr) minmax(240px, 0.8fr) !important;
   grid-template-rows: minmax(0, 1fr) !important;
   gap: 6px !important;
   padding: 6px !important;
@@ -110,7 +110,7 @@ body,
 }
 
 .editor-grid.is-compact-rail {
-  grid-template-columns: 50px minmax(210px, 0.72fr) minmax(300px, 1.48fr) minmax(240px, 0.8fr) !important;
+  grid-template-columns: 52px minmax(210px, 0.72fr) minmax(300px, 1.48fr) minmax(240px, 0.8fr) !important;
 }
 
 /* Crisp Non-Overlapping Topbar */
@@ -118,8 +118,8 @@ body,
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 8px !important;
-  padding: 0 12px !important;
+  gap: 10px !important;
+  padding: 0 14px !important;
   width: 100% !important;
   max-width: 100vw !important;
   min-width: 0 !important;
@@ -127,21 +127,79 @@ body,
   border-bottom: 1px solid var(--ca-border) !important;
   overflow: visible !important;
   color: var(--ca-text) !important;
+  box-sizing: border-box !important;
+}
+
+/* Reserve clear space for macOS window traffic lights (red/yellow/green) */
+[data-desktop-platform="darwin"] .topbar {
+  padding-left: 86px !important;
+  -webkit-app-region: drag;
+}
+
+[data-desktop-platform="darwin"] .topbar button,
+[data-desktop-platform="darwin"] .topbar a,
+[data-desktop-platform="darwin"] .topbar input,
+[data-desktop-platform="darwin"] .topbar select,
+[data-desktop-platform="darwin"] .topbar .menu-anchor,
+[data-desktop-platform="darwin"] .topbar [role="menubar"] {
+  -webkit-app-region: no-drag;
 }
 
 .project-cluster {
-  flex: 1 1 auto !important;
+  flex: 1 1 0% !important;
   min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
   gap: 8px !important;
-  overflow: hidden;
+  overflow: visible !important;
+}
+
+.project-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+
+.project-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .project-title {
-  max-width: 140px;
+  min-width: 64px;
+  max-width: 170px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 13.5px !important;
+  font-weight: 650;
   color: var(--ca-text) !important;
+}
+
+.editor-main-menu {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 1px !important;
+}
+
+.editor-main-menu .project-file-button {
+  min-height: 24px !important;
+  padding: 2px 5px !important;
+  font-size: 11.5px !important;
+}
+
+.autosave {
+  margin-top: 0 !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topbar-center {
@@ -149,14 +207,26 @@ body,
   display: flex !important;
   align-items: center !important;
   gap: 4px !important;
+  position: static !important;
+  transform: none !important;
+}
+
+.topbar-history-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px;
+  white-space: nowrap;
 }
 
 .topbar-actions {
-  flex: 0 1 auto !important;
+  flex: 0 0 auto !important;
   display: flex !important;
   align-items: center !important;
+  justify-content: flex-end !important;
   gap: 5px !important;
-  min-width: 0 !important;
+  min-width: max-content !important;
 }
 
 .topbar-community-links {
@@ -198,7 +268,8 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 8px;
+  height: 30px;
+  padding: 0 9px;
   border-radius: 8px;
   background: var(--ca-card);
   border: 1px solid var(--ca-border);
@@ -238,15 +309,46 @@ body,
   color: #22c55e;
 }
 
-@media (max-width: 1360px) {
+@media (max-width: 1580px) {
+  .topbar-history-label {
+    display: none;
+  }
+  .topbar-history-btn {
+    width: 30px;
+    padding: 0 !important;
+    justify-content: center;
+  }
+  .topbar-preview-btn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1460px) {
+  .cutaura-tool-pill-label {
+    display: none !important;
+  }
+  .cutaura-tool-pill {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 1280px) {
   .cutaura-brand-pill span {
     display: none;
   }
   .cutaura-brand-pill {
     padding: 3px;
   }
-  .cutaura-tool-pill span,
   .cutaura-cmd-trigger > span:first-of-type {
+    display: none;
+  }
+}
+
+@media (max-width: 1160px) {
+  .topbar-center .topbar-history-btn,
+  .topbar-center .divider {
     display: none;
   }
 }
@@ -275,17 +377,52 @@ body,
 }
 
 .preview-canvas.is-empty {
-  overflow-y: auto !important;
+  overflow: hidden !important;
   padding: 12px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
 }
 
+.preview-empty.preview-empty-minimal {
+  width: 72px;
+  height: 72px;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--ca-muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.preview-empty.preview-empty-minimal:hover,
+.preview-empty.preview-empty-minimal:focus-visible {
+  border-color: var(--ca-border-accent);
+  background: var(--ca-accent-soft);
+  color: var(--ca-accent);
+  transform: scale(1.03);
+}
+
+.tool-rail {
+  gap: 5px !important;
+  padding: 8px 5px !important;
+}
+
 .rail-tool {
+  min-height: 48px !important;
+  padding: 5px 4px !important;
+  gap: 4px !important;
   border-radius: 10px !important;
   color: var(--ca-muted) !important;
   transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.rail-tool span {
+  font-size: 10.5px !important;
 }
 
 .rail-tool:hover,
@@ -569,7 +706,8 @@ input[type="range"] {
   gap: 8px;
 }
 
-.quickstart-card {
+.quickstart-card,
+.quickstart-tile {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -584,13 +722,15 @@ input[type="range"] {
   transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
-.quickstart-card:hover {
+.quickstart-card:hover,
+.quickstart-tile:hover {
   transform: translateY(-1px);
   border-color: var(--ca-border-accent);
   background: var(--ca-accent-soft);
 }
 
-.quickstart-card.is-primary {
+.quickstart-card.is-primary,
+.quickstart-tile.is-primary {
   background: linear-gradient(145deg, rgba(255, 90, 54, 0.2), rgba(245, 158, 11, 0.1));
   border-color: var(--ca-border-accent);
 }
@@ -605,12 +745,14 @@ input[type="range"] {
   color: var(--ca-accent);
 }
 
-.quickstart-card strong {
+.quickstart-card strong,
+.quickstart-tile strong {
   font-size: 12px;
   font-weight: 650;
 }
 
-.quickstart-card span {
+.quickstart-card span,
+.quickstart-tile span {
   font-size: 10.5px;
   line-height: 1.35;
   color: var(--ca-muted);
