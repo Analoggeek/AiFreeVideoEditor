@@ -60,8 +60,9 @@ win:
     - target: portable
       arch:
         - x64
-  artifactName: CutAura-Studio-${version}-win-${arch}-${target}.${ext}
 nsis:
+  artifactName: CutAura-Studio-${version}-win-${arch}-setup.${ext}
+  buildUniversalInstaller: false
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
@@ -70,7 +71,8 @@ nsis:
   shortcutName: CutAura Studio
   installerIcon: build/icons/icon.ico
   uninstallerIcon: build/icons/icon.ico
-  installerHeaderIcon: build/icons/icon.ico
+portable:
+  artifactName: CutAura-Studio-${version}-win-${arch}-portable.${ext}
 linux:
   category: AudioVideo;Video;AudioVideoEditing
   icon: build/icons/icon.png
