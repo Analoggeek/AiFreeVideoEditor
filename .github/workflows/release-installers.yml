@@ -1,4 +1,4 @@
-name: Build Offline Desktop Installers (macOS Intel + Apple Silicon & Windows)
+name: Build Offline Desktop Installers (macOS Intel + Apple Silicon, Windows & Linux)
 
 on:
   workflow_dispatch:
@@ -19,9 +19,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm install --ignore-scripts
+      - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm run build
       - name: Build macOS Universal, Intel x64 & Apple Silicon arm64 DMG + ZIP
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: npx electron-builder --mac dmg zip --x64 --arm64 --universal --publish never
       - uses: actions/upload-artifact@v4
         with:
@@ -40,10 +44,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm install --ignore-scripts
+      - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm run build
       - name: Build Windows x64 & arm64 NSIS + Portable EXE
-        run: npx electron-builder --win nsis portable --x64 --arm64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: windows-offline-installers
@@ -51,8 +59,31 @@ jobs:
             dist-electron/*.exe
             dist-electron/*.yml
 
+  build-linux:
+    name: Linux Offline Installer (x64 AppImage & tar.gz)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      - run: npm run build
+      - name: Build Linux x64 AppImage & tar.gz
+        run: npx electron-builder --linux AppImage tar.gz --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-offline-installers
+          path: |
+            dist-electron/*.AppImage
+            dist-electron/*.tar.gz
+            dist-electron/*.yml
+
   release:
-    needs: [build-macos, build-windows]
+    needs: [build-macos, build-windows, build-linux]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -61,5 +92,11 @@ jobs:
           path: artifacts
       - uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/**/*
+          files: |
+            artifacts/**/*.dmg
+            artifacts/**/*.zip
+            artifacts/**/*.exe
+            artifacts/**/*.AppImage
+            artifacts/**/*.tar.gz
+            artifacts/**/*.yml
           generate_release_notes: true
