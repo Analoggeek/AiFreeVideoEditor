@@ -282,7 +282,7 @@ async function createMainWindow() {
     title: "CutAura Studio — Local AI Video Editor",
     icon: path.join(__dirname, "..", "build", "icons", "icon.png"),
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
-    trafficLightPosition: process.platform === "darwin" ? { x: 16, y: 14 } : undefined,
+    trafficLightPosition: process.platform === "darwin" ? { x: 16, y: 18 } : undefined,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,

@@ -174,6 +174,14 @@ export function App({ hostSession = null }) {
       // Ignore storage errors
     }
   }, [studioTheme]);
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.cutAuraDesktop?.isDesktop) {
+      document.documentElement.setAttribute(
+        "data-desktop-platform",
+        window.cutAuraDesktop.platform || "desktop",
+      );
+    }
+  }, []);
   const cycleStudioTheme = useCallback(() => {
     setStudioTheme((current) => {
       const order = ["obsidian", "slate", "daylight"];

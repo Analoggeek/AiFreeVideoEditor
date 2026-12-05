@@ -7,7 +7,6 @@ import { cancelLatestVideoFrameRequest, requestLatestVideoFrame } from "../lib/v
 import { useRelightCompare } from "../lib/videoRelighting.js";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { QuickStartHub } from "./QuickStartHub.jsx";
 import {
   CaretDown,
   ArrowDown,
@@ -279,7 +278,6 @@ export function PreviewStage({
   currentTime,
   seekTo,
   notify,
-  quickStartActions,
   visualEffects,
   subjectEffect,
   subjectCutoutUrl = "",
@@ -896,15 +894,15 @@ export function PreviewStage({
         }}
       >
         {!hasPreviewContent ? (
-          quickStartActions ? (
-            <QuickStartHub {...quickStartActions} />
-          ) : (
-            <button className="preview-empty" type="button" onClick={() => fileInputRef.current?.click()}>
-              <CloudArrowUp size={38} />
-              <strong>{t("previewEmptyTitle")}</strong>
-              <span>{t("previewEmptySubtitle")}</span>
-            </button>
-          )
+          <button
+            className="preview-empty preview-empty-minimal"
+            type="button"
+            aria-label={t("previewEmptyTitle")}
+            title={t("previewEmptyTitle")}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <CloudArrowUp size={28} weight="duotone" />
+          </button>
         ) : (
           <div
             ref={previewCanvasRef}

@@ -1,6 +1,6 @@
 {
   "name": "cutaura-studio",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "main": "electron/main.cjs",
   "description": "CutAura Studio — Aesthetic local-first AI video editor with WebGPU AI music, AI repair, voiceovers, captions, speed ramps, pro audio mastering, and offline macOS (Intel + Apple Silicon) & Windows installers.",
